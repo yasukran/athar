@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athar Farm Marketplace</title>
+<meta name="claude:search" content="Athar is a student prototype of a UAE farm-to-community website. Visitors browse fresh produce listings from sample farms, reserve an order, register a farm, post a listing, and open a government dashboard of supply and surplus. It is bilingual in English and Arabic and styled after the UAE government design guidelines with gold and green accents. Also described as a farmers marketplace, farm directory or local produce platform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=Inter:wght@600;700;800&family=Noto+Kufi+Arabic:wght@400;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: UAE Design System inspired. Gold primary, green for produce, AE-black text. Inter headings, Roboto body (Alexandria / Noto Kufi Arabic in Arabic). One column shell, card grids, dashboard tiles. */
+:root{--bg:#F8F6F1;--surface:#FFFFFF;--ink:#1B1D21;--muted:#5C616B;--line:#E2DCCF;--gold:#90702A;--gold-soft:#F4ECDA;--btn:#90702A;--btn-ink:#FFFFFF;--green:#2B7349;--green-soft:#E3F1E8;--amber:#9A5B06;--amber-soft:#FBEFD9;--red:#B93328;--red-soft:#FBE6E3;--display:"Inter","Alexandria",system-ui,sans-serif;--body:"Roboto","Noto Kufi Arabic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14151A;--surface:#1D1F26;--ink:#F2EFE9;--muted:#A8ADB7;--line:#343741;--gold:#D6AE60;--gold-soft:#2E281A;--btn:#D6AE60;--btn-ink:#1B1D21;--green:#74C594;--green-soft:#1C2E24;--amber:#E8AE52;--amber-soft:#33291A;--red:#F07F75;--red-soft:#3A2020}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14151A;--surface:#1D1F26;--ink:#F2EFE9;--muted:#A8ADB7;--line:#343741;--gold:#D6AE60;--gold-soft:#2E281A;--btn:#D6AE60;--btn-ink:#1B1D21;--green:#74C594;--green-soft:#1C2E24;--amber:#E8AE52;--amber-soft:#33291A;--red:#F07F75;--red-soft:#3A2020}
+*{box-sizing:border-box}
+html[lang="ar"]{--display:"Alexandria","Inter",system-ui,sans-serif;--body:"Noto Kufi Arabic","Roboto",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h1{font-size:clamp(1.9rem,4.5vw,3rem);font-weight:800;line-height:1.2}
+h2{font-size:clamp(1.5rem,3vw,2.125rem);font-weight:800;line-height:1.25}
+h3{font-size:1.125rem;font-weight:700;line-height:1.3}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{background:var(--btn);color:var(--btn-ink);border:0;border-radius:8px;padding:10px 18px;font-weight:500;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:.8125rem;font-weight:500;padding:2px 10px;border-radius:999px;background:var(--gold-soft);color:var(--gold)}
+.chip.green{background:var(--green-soft);color:var(--green)}.chip.amber{background:var(--amber-soft);color:var(--amber)}.chip.red{background:var(--red-soft);color:var(--red)}
+.muted{color:var(--muted)}.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.proto{background:var(--ink);color:var(--bg);font-size:.8125rem;padding:6px 0}
+header.top{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;margin-inline-end:auto}
+.mark{width:38px;height:38px;border-radius:10px;background:var(--btn);display:grid;place-items:center}
+.mark svg{width:22px;height:22px;stroke:var(--btn-ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand b{font:800 1.25rem/1 var(--display);display:block}
+.brand small{color:var(--muted);font-size:.75rem}
+nav.main{display:flex;gap:4px;flex-wrap:wrap}
+nav.main a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500;font-size:.9375rem;border-bottom:3px solid transparent}
+nav.main a[aria-current="page"]{color:var(--gold);border-bottom-color:var(--gold);border-radius:8px 8px 0 0}
+#langBtn{padding:8px 14px}
+</style>
+<div class="proto"><div class="wrap" data-i18n="proto"></div></div>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#marketplace">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21V10"/><path d="M12 10c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg></span>
+    <span><b data-i18n="brand"></b><small data-i18n="brandTag"></small></span>
+  </a>
+  <nav class="main" aria-label="Main">
+    <a href="#marketplace" data-nav="marketplace" data-i18n="navMarket"></a>
+    <a href="#farms" data-nav="farms" data-i18n="navFarms"></a>
+    <a href="#register" data-nav="register" data-i18n="navRegister"></a>
+    <a href="#dashboard" data-nav="dashboard" data-i18n="navDash"></a>
+  </nav>
+  <button class="btn ghost" id="langBtn" type="button"></button>
+</div></header>
+
+<main class="wrap" id="main">
+
+<!-- Marketplace -->
+<style>
+section.view{padding:32px 0 56px;display:none}
+section.view.on{display:block}
+.hero{display:grid;gap:12px;max-width:720px;margin-bottom:24px}
+.hero p{margin:0;font-size:1.125rem;color:var(--muted)}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.filters input[type=search],.filters select,.field input,.field select{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:10px 12px;min-width:0}
+.filters input[type=search]{flex:1 1 220px}
+.filters label.check{display:flex;gap:8px;align-items:center;font-size:.9375rem}
+.count{margin:12px 0;font-size:.875rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px;border-top:4px solid var(--gold)}
+.card.surplus{border-top-color:var(--amber)}
+.card .meta{font-size:.875rem;color:var(--muted)}
+.card .row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price{font:800 1.5rem/1 var(--display)}
+.price small{font:400 .875rem var(--body);color:var(--muted)}
+.card .btn{margin-top:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:32px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+</style>
+<section class="view" id="v-marketplace">
+  <div class="hero"><h1 data-i18n="heroTitle"></h1><p data-i18n="heroText"></p></div>
+  <div class="filters">
+    <input type="search" id="q" aria-label="Search">
+    <select id="fEm" aria-label="Emirate"></select>
+    <select id="fCat" aria-label="Product"></select>
+    <label class="check"><input type="checkbox" id="fSur"> <span data-i18n="surplusOnly"></span></label>
+  </div>
+  <div class="count muted"><span id="count"></span> · <span data-i18n="sample"></span></div>
+  <div class="grid" id="listings"></div>
+</section>
+
+<!-- Farms -->
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
+@media (max-width:820px){.two{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.map svg{width:100%;height:auto;display:block}
+.map text{font:500 11px var(--body);fill:var(--muted)}
+.map .ref{fill:var(--muted)}.map .dot{fill:var(--green);stroke:var(--surface);stroke-width:2}.map .dot.pending{fill:var(--amber)}
+.map .gridl{stroke:var(--line);stroke-width:1}
+.farmlist{display:grid;gap:10px}
+.farm{display:grid;gap:4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.farm .row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.legend{display:flex;gap:16px;font-size:.8125rem;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:6px}
+</style>
+<section class="view" id="v-farms">
+  <h2 data-i18n="farmsTitle"></h2>
+  <div class="two">
+    <div class="panel map">
+      <svg id="map" viewBox="0 0 520 380" role="img" aria-label="Schematic map of farm locations"></svg>
+      <div class="legend"><span><i style="background:var(--green)"></i><span data-i18n="verified"></span></span><span><i style="background:var(--amber)"></i><span data-i18n="pending"></span></span><span data-i18n="mapNote"></span></div>
+    </div>
+    <div class="farmlist" id="farmlist"></div>
+  </div>
+</section>
+
+<!-- Register -->
+<style>
+.forms{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin-top:20px}
+form.panel{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field label{font-weight:500;font-size:.9375rem}
+.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:420px){.fieldrow{grid-template-columns:1fr}}
+.note{font-size:.875rem;background:var(--gold-soft);color:var(--ink);border-inline-start:4px solid var(--gold);padding:10px 12px;border-radius:6px}
+.lead{max-width:65ch;color:var(--muted);margin:8px 0 0}
+</style>
+<section class="view" id="v-register">
+  <h2 data-i18n="regTitle"></h2>
+  <p class="lead" data-i18n="regText"></p>
+  <div class="forms">
+    <form class="panel" id="regForm">
+      <h3 data-i18n="regTitle"></h3>
+      <div class="note" data-i18n="uaepass"></div>
+      <div class="field"><label for="rName" data-i18n="fFarm"></label><input id="rName" required></div>
+      <div class="field"><label for="rOwner" data-i18n="fOwner"></label><input id="rOwner" required></div>
+      <div class="fieldrow">
+        <div class="field"><label for="rEm" data-i18n="fEmirate"></label><select id="rEm"></select></div>
+        <div class="field"><label for="rArea" data-i18n="fArea"></label><input id="rArea" required></div>
+      </div>
+      <div class="fieldrow">
+        <div class="field"><label for="rLic" data-i18n="fLicence"></label><input id="rLic" required></div>
+        <div class="field"><label for="rPhone" data-i18n="fPhone"></label><input id="rPhone" type="tel" required></div>
+      </div>
+      <label class="check"><input type="checkbox" id="rOrg"> <span data-i18n="fOrganic"></span></label>
+      <button class="btn" type="submit" data-i18n="submitReg"></button>
+    </form>
+    <form class="panel" id="postForm">
+      <h3 data-i18n="postTitle"></h3>
+      <div class="field"><label for="pFarm" data-i18n="fFarmSel"></label><select id="pFarm"></select></div>
+      <div class="fieldrow">
+        <div class="field"><label for="pProd" data-i18n="fProduct"></label><input id="pProd" required></div>
+        <div class="field"><label for="pCat" data-i18n="fCategory"></label><select id="pCat"></select></div>
+      </div>
+      <div class="fieldrow">
+        <div class="field"><label for="pPrice" data-i18n="fPrice"></label><input id="pPrice" type="number" min="1" step="0.5" required></div>
+        <div class="field"><label for="pQty" data-i18n="fQty"></label><input id="pQty" type="number" min="1" required></div>
+      </div>
+      <label class="check"><input type="checkbox" id="pSur"> <span data-i18n="fSurplus"></span></label>
+      <button class="btn" type="submit" data-i18n="submitPost"></button>
+    </form>
+  </div>
+</section>
+
+<!-- Dashboard -->
+<style>
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:4px}
+.tile b{font:800 1.875rem/1.1 var(--display)}
+.tile span{font-size:.875rem;color:var(--muted)}
+.tile.warn{border-inline-start:5px solid var(--amber)}.tile.good{border-inline-start:5px solid var(--green)}
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+.bars{display:grid;gap:10px;margin-top:12px}
+.bar{display:grid;grid-template-columns:110px 1fr 70px;gap:10px;align-items:center;font-size:.875rem}
+.bar .track{background:var(--gold-soft);border-radius:6px;height:14px;overflow:hidden}
+.bar .fill{background:var(--gold);height:100%;border-radius:6px}
+.bar .fill.g{background:var(--green)}
+.bar .v{text-align:end}
+.rows{display:grid;gap:8px;margin-top:12px}
+.rowitem{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.rowitem.alert{border-inline-start:5px solid var(--amber)}
+.rowitem .btn{padding:6px 14px}
+</style>
+<section class="view" id="v-dashboard">
+  <h2 data-i18n="dashTitle"></h2>
+  <p class="lead"><span data-i18n="dashText"></span> <span class="chip" data-i18n="sample"></span></p>
+  <div class="tiles" id="tiles"></div>
+  <div class="dash">
+    <div class="panel"><h3 data-i18n="byEmirate"></h3><div class="bars" id="barsEm"></div></div>
+    <div class="panel"><h3 data-i18n="byProduct"></h3><div class="bars" id="barsCat"></div></div>
+    <div class="panel"><h3 data-i18n="awaiting"></h3><div class="rows" id="pendingList"></div></div>
+    <div class="panel"><h3 data-i18n="alerts"></h3><div class="rows" id="alertList"></div></div>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);background:var(--surface);padding:24px 0;font-size:.875rem}
+footer .wrap{display:grid;gap:10px}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:20px;width:min(420px,calc(100vw - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog form{display:grid;gap:14px}
+.actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.radio{display:flex;gap:16px;flex-wrap:wrap}
+#toast{position:fixed;inset-inline:16px;bottom:16px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+#toast.show{opacity:1}
+</style>
+<footer><div class="wrap">
+  <div class="chips"><span class="muted" data-i18n="supports"></span><span class="chip" data-i18n="prog1"></span><span class="chip" data-i18n="prog2"></span><span class="chip green" data-i18n="prog3"></span></div>
+  <div class="muted" data-i18n="footNote"></div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="dlgForm" method="dialog">
+    <h3 id="dlgTitle"></h3>
+    <div class="muted" id="dlgSub"></div>
+    <div class="field"><label for="dQty" data-i18n="fQty"></label><input id="dQty" type="number" min="1" value="1" required></div>
+    <div class="radio"><label><input type="radio" name="how" value="pickup" checked> <span data-i18n="pickup"></span></label><label><input type="radio" name="how" value="delivery"> <span data-i18n="delivery"></span></label></div>
+    <div class="field"><label for="dName" data-i18n="yourName"></label><input id="dName" required></div>
+    <div class="row"><span data-i18n="total"></span>: <b class="num" id="dTotal"></b></div>
+    <div class="actions"><button class="btn ghost" type="button" id="dCancel" data-i18n="cancel"></button><button class="btn" type="submit" data-i18n="confirm"></button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const T={en:{
+brand:"Athar",brandTag:"From UAE farms to your table",
+proto:"Student prototype for Tatweer, Edition 2. Not an official government service. All farms, listings and figures are sample data.",
+navMarket:"Marketplace",navFarms:"Farms",navRegister:"Register a farm",navDash:"Government dashboard",lang:"العربية",
+heroTitle:"Fresh from UAE farms, all year round",
+heroText:"See what local farms have ready today, reserve it directly from the farmer, and help keep good harvests from going to waste.",
+search:"Search dates, tomatoes, honey...",allEm:"All emirates",allCat:"All products",surplusOnly:"Surplus only",
+reserve:"Reserve",available:"available",today:"Harvested today",yesterday:"Harvested yesterday",daysAgo:"Harvested {n} days ago",
+surplus:"Surplus: reduced price",organic:"Organic",verified:"Verified",pending:"Pending review",
+noResults:"No listings match. Try another product or emirate.",listings:"{n} listings",sample:"Sample data",
+farmsTitle:"Registered farms",mapNote:"Schematic map. Positions are approximate.",
+regTitle:"Register your farm",regText:"Any farm in the UAE can join. Your profile goes live after the authority reviews it.",
+uaepass:"In the full version, farmers sign in with UAE Pass. This prototype skips sign-in.",
+fFarm:"Farm name",fOwner:"Owner name",fEmirate:"Emirate",fArea:"Area or town",fLicence:"Farm licence number",fPhone:"Phone",fOrganic:"Organic certified",submitReg:"Submit registration",
+postTitle:"Post what is available",fFarmSel:"Farm",fProduct:"Product",fCategory:"Category",fPrice:"Price (AED per kg)",fQty:"Quantity (kg)",fSurplus:"Mark as surplus that may go unsold",submitPost:"Post listing",
+dashTitle:"Government dashboard",dashText:"A single view of registered farms, supply and surplus for agriculture and food security teams.",
+kFarms:"Registered farms",kList:"Active listings",kAvail:"Produce available",kSur:"Surplus at risk",kRes:"Reserved through the platform",
+byEmirate:"Supply by emirate",byProduct:"Supply by product",awaiting:"Farms awaiting review",approve:"Approve",alerts:"Surplus alerts",noPending:"No farms waiting.",noAlerts:"No surplus flagged.",
+pickup:"Pickup from farm",delivery:"Delivery",yourName:"Your name",total:"Total",cancel:"Cancel",confirm:"Confirm reservation",reserveFrom:"Reserve from {farm}",
+tReserved:"Demo reservation saved: {q} kg of {p}. No real order is placed.",tRegistered:"Demo registration added. It now appears in the dashboard for review.",tPosted:"Listing posted to the marketplace.",tApproved:"{farm} approved.",
+supports:"Designed to support",prog1:"Plant the Emirates",prog2:"National Food Security Strategy 2051",prog3:"ne'ma: halve food loss and waste by 2030",
+footNote:"Team Athar, Tatweer Edition 2, Track 2: Community. Not affiliated with any government entity.",
+kg:"kg",aed:"AED",perKg:"per kg",
+c_dates:"Dates",c_vegetables:"Vegetables",c_fruit:"Fruit",c_honey:"Honey",c_herbs:"Herbs",
+e_AUH:"Abu Dhabi",e_DXB:"Dubai",e_SHJ:"Sharjah",e_AJM:"Ajman",e_UAQ:"Umm Al Quwain",e_RAK:"Ras Al Khaimah",e_FUJ:"Fujairah"
+},ar:{
+brand:"أثر",brandTag:"من مزارع الإمارات إلى مائدتك",
+proto:"نموذج أولي طلابي لمبادرة تطوير، النسخة الثانية. ليست خدمة حكومية رسمية. جميع المزارع والعروض والأرقام بيانات تجريبية.",
+navMarket:"السوق",navFarms:"المزارع",navRegister:"سجّل مزرعتك",navDash:"لوحة الجهات الحكومية",lang:"English",
+heroTitle:"طازج من مزارع الإمارات على مدار العام",
+heroText:"تعرّف على ما هو متوفر اليوم في المزارع المحلية، واحجزه مباشرة من المزارع، وساهم في الحد من هدر المحاصيل.",
+search:"ابحث عن تمور، طماطم، عسل...",allEm:"كل الإمارات",allCat:"كل المنتجات",surplusOnly:"الفائض فقط",
+reserve:"احجز",available:"متوفر",today:"حُصد اليوم",yesterday:"حُصد أمس",daysAgo:"حُصد قبل {n} أيام",
+surplus:"فائض: سعر مخفّض",organic:"عضوي",verified:"موثّقة",pending:"قيد المراجعة",
+noResults:"لا توجد عروض مطابقة. جرّب منتجاً آخر أو إمارة أخرى.",listings:"عدد العروض: {n}",sample:"بيانات تجريبية",
+farmsTitle:"المزارع المسجّلة",mapNote:"خريطة تخطيطية. المواقع تقريبية.",
+regTitle:"سجّل مزرعتك",regText:"يمكن لأي مزرعة في الدولة الانضمام. تُنشر صفحتك بعد مراجعة الجهة المختصة.",
+uaepass:"في النسخة الكاملة يسجّل المزارع الدخول عبر الهوية الرقمية. هذا النموذج لا يتضمن تسجيل الدخول.",
+fFarm:"اسم المزرعة",fOwner:"اسم المالك",fEmirate:"الإمارة",fArea:"المنطقة أو المدينة",fLicence:"رقم رخصة المزرعة",fPhone:"رقم الهاتف",fOrganic:"حاصلة على شهادة عضوية",submitReg:"أرسل طلب التسجيل",
+postTitle:"أضف ما هو متوفر",fFarmSel:"المزرعة",fProduct:"المنتج",fCategory:"الفئة",fPrice:"السعر (درهم للكيلو)",fQty:"الكمية (كجم)",fSurplus:"فائض قد لا يُباع",submitPost:"انشر العرض",
+dashTitle:"لوحة الجهات الحكومية",dashText:"عرض موحّد للمزارع المسجّلة والمعروض والفائض لفرق الزراعة والأمن الغذائي.",
+kFarms:"المزارع المسجّلة",kList:"العروض النشطة",kAvail:"المنتجات المتوفرة",kSur:"فائض مهدد بالهدر",kRes:"محجوز عبر المنصة",
+byEmirate:"المعروض حسب الإمارة",byProduct:"المعروض حسب المنتج",awaiting:"مزارع بانتظار المراجعة",approve:"اعتماد",alerts:"تنبيهات الفائض",noPending:"لا توجد مزارع بانتظار المراجعة.",noAlerts:"لا يوجد فائض مسجّل.",
+pickup:"استلام من المزرعة",delivery:"توصيل",yourName:"اسمك",total:"الإجمالي",cancel:"إلغاء",confirm:"تأكيد الحجز",reserveFrom:"احجز من {farm}",
+tReserved:"تم حفظ حجز تجريبي: {q} كجم من {p}. لا يوجد طلب حقيقي.",tRegistered:"تمت إضافة تسجيل تجريبي، ويظهر الآن في لوحة الجهات للمراجعة.",tPosted:"تم نشر العرض في السوق.",tApproved:"تم اعتماد {farm}.",
+supports:"صُمّم لدعم",prog1:"ازرع الإمارات",prog2:"الاستراتيجية الوطنية للأمن الغذائي 2051",prog3:"نعمة: خفض فقد وهدر الغذاء إلى النصف بحلول 2030",
+footNote:"فريق أثر، تطوير النسخة الثانية، المسار الثاني: المجتمع. لا يتبع أي جهة حكومية.",
+kg:"كجم",aed:"درهم",perKg:"للكيلو",
+c_dates:"تمور",c_vegetables:"خضروات",c_fruit:"فواكه",c_honey:"عسل",c_herbs:"أعشاب",
+e_AUH:"أبوظبي",e_DXB:"دبي",e_SHJ:"الشارقة",e_AJM:"عجمان",e_UAQ:"أم القيوين",e_RAK:"رأس الخيمة",e_FUJ:"الفجيرة"
+}};
+const EMS=["AUH","DXB","SHJ","AJM","UAQ","RAK","FUJ"],CATS=["dates","vegetables","fruit","honey","herbs"];
+const EM_POS={AUH:[24.3,54.6],DXB:[25.1,55.4],SHJ:[25.1,55.8],AJM:[25.35,55.95],UAQ:[25.4,55.8],RAK:[25.65,55.95],FUJ:[25.4,56.25]};
+/* Sample data: invented farms for the prototype */
+const farms=[
+{id:"f1",name:{en:"Al Waha Date Farm",ar:"مزرعة الواحة للتمور"},em:"AUH",area:{en:"Liwa, Al Dhafra",ar:"ليوا، الظفرة"},pos:[23.13,53.77],status:"verified",organic:true},
+{id:"f2",name:{en:"Mezairaa Family Farm",ar:"مزرعة مزيرعة العائلية"},em:"AUH",area:{en:"Mezairaa, Al Dhafra",ar:"مزيرعة، الظفرة"},pos:[23.15,53.55],status:"verified",organic:false},
+{id:"f3",name:{en:"Madinat Zayed Greenhouses",ar:"بيوت مدينة زايد المحمية"},em:"AUH",area:{en:"Madinat Zayed, Al Dhafra",ar:"مدينة زايد، الظفرة"},pos:[23.68,53.7],status:"verified",organic:true},
+{id:"f4",name:{en:"Ghayathi Oasis Farm",ar:"مزرعة واحة غياثي"},em:"AUH",area:{en:"Ghayathi, Al Dhafra",ar:"غياثي، الظفرة"},pos:[23.83,52.8],status:"pending",organic:false},
+{id:"f5",name:{en:"Al Ain Citrus Gardens",ar:"بساتين العين للحمضيات"},em:"AUH",area:{en:"Al Ain",ar:"العين"},pos:[24.2,55.72],status:"verified",organic:false},
+{id:"f6",name:{en:"Khawaneej Fresh Farm",ar:"مزرعة الخوانيج الطازجة"},em:"DXB",area:{en:"Al Khawaneej",ar:"الخوانيج"},pos:[25.24,55.48],status:"verified",organic:true},
+{id:"f7",name:{en:"Mleiha Valley Farm",ar:"مزرعة وادي مليحة"},em:"SHJ",area:{en:"Mleiha",ar:"مليحة"},pos:[25.13,55.88],status:"verified",organic:false},
+{id:"f8",name:{en:"Hamraniyah Growers",ar:"مزارعو الحمرانية"},em:"RAK",area:{en:"Al Hamraniyah",ar:"الحمرانية"},pos:[25.67,55.98],status:"verified",organic:false},
+{id:"f9",name:{en:"Dibba Mountain Honey",ar:"عسل جبال دبا"},em:"FUJ",area:{en:"Dibba",ar:"دبا"},pos:[25.59,56.26],status:"verified",organic:true},
+{id:"f10",name:{en:"Falaj Herb Garden",ar:"حديقة الفلج للأعشاب"},em:"UAQ",area:{en:"Falaj Al Mualla",ar:"فلج المعلا"},pos:[25.35,55.87],status:"pending",organic:true}
+];
+const listings=[
+{id:"l1",farm:"f1",p:{en:"Khalas dates",ar:"تمر خلاص"},cat:"dates",price:28,qty:420,age:1,surplus:false},
+{id:"l2",farm:"f1",p:{en:"Dabbas dates",ar:"تمر دباس"},cat:"dates",price:14,qty:900,age:3,surplus:true},
+{id:"l3",farm:"f2",p:{en:"Fardh dates",ar:"تمر فرض"},cat:"dates",price:18,qty:650,age:2,surplus:true},
+{id:"l4",farm:"f2",p:{en:"Tomatoes",ar:"طماطم"},cat:"vegetables",price:5,qty:180,age:0,surplus:false},
+{id:"l5",farm:"f3",p:{en:"Cucumbers",ar:"خيار"},cat:"vegetables",price:4.5,qty:260,age:0,surplus:false},
+{id:"l6",farm:"f3",p:{en:"Sweet peppers",ar:"فلفل حلو"},cat:"vegetables",price:9,qty:120,age:1,surplus:false},
+{id:"l7",farm:"f3",p:{en:"Aubergines",ar:"باذنجان"},cat:"vegetables",price:3.5,qty:310,age:2,surplus:true},
+{id:"l8",farm:"f5",p:{en:"Lemons",ar:"ليمون"},cat:"fruit",price:8,qty:200,age:1,surplus:false},
+{id:"l9",farm:"f5",p:{en:"Oranges",ar:"برتقال"},cat:"fruit",price:7,qty:340,age:2,surplus:false},
+{id:"l10",farm:"f6",p:{en:"Lettuce",ar:"خس"},cat:"vegetables",price:10,qty:60,age:0,surplus:false},
+{id:"l11",farm:"f6",p:{en:"Mint",ar:"نعناع"},cat:"herbs",price:20,qty:25,age:0,surplus:false},
+{id:"l12",farm:"f7",p:{en:"Watermelon",ar:"بطيخ"},cat:"fruit",price:3,qty:800,age:1,surplus:true},
+{id:"l13",farm:"f8",p:{en:"Mangoes",ar:"مانجو"},cat:"fruit",price:22,qty:150,age:1,surplus:false},
+{id:"l14",farm:"f8",p:{en:"Okra",ar:"بامية"},cat:"vegetables",price:12,qty:90,age:0,surplus:false},
+{id:"l15",farm:"f9",p:{en:"Sidr honey",ar:"عسل سدر"},cat:"honey",price:320,qty:40,age:5,surplus:false},
+{id:"l16",farm:"f9",p:{en:"Samar honey",ar:"عسل سمر"},cat:"honey",price:260,qty:35,age:5,surplus:false}
+];
+let lang="en",reserved=0,current=null,nextId=100;
+const $=id=>document.getElementById(id);
+const t=(k,v)=>{let s=(T[lang][k]??T.en[k]??k);if(v)for(const x in v)s=s.replace("{"+x+"}",v[x]);return s};
+const L=o=>typeof o==="string"?o:(o[lang]||o.en);
+const farmOf=id=>farms.find(f=>f.id===id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nf=n=>Number(n).toLocaleString(lang==="ar"?"ar-AE":"en-AE",{maximumFractionDigits:1});
+function toast(m){const e=$("toast");e.textContent=m;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),3500)}
+
+function applyStatic(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=t(e.dataset.i18n));
+  $("langBtn").textContent=t("lang");$("q").placeholder=t("search");
+  const keepEm=$("fEm").value,keepCat=$("fCat").value;
+  $("fEm").innerHTML=`<option value="">${t("allEm")}</option>`+EMS.map(e=>`<option value="${e}">${t("e_"+e)}</option>`).join("");
+  $("fCat").innerHTML=`<option value="">${t("allCat")}</option>`+CATS.map(c=>`<option value="${c}">${t("c_"+c)}</option>`).join("");
+  $("fEm").value=keepEm;$("fCat").value=keepCat;
+  $("rEm").innerHTML=EMS.map(e=>`<option value="${e}">${t("e_"+e)}</option>`).join("");
+  $("pCat").innerHTML=CATS.map(c=>`<option value="${c}">${t("c_"+c)}</option>`).join("");
+}
+function ageText(a){return a===0?t("today"):a===1?t("yesterday"):t("daysAgo",{n:nf(a)})}
+function renderMarket(){
+  const q=$("q").value.trim().toLowerCase(),em=$("fEm").value,cat=$("fCat").value,sur=$("fSur").checked;
+  const rows=listings.filter(l=>{const f=farmOf(l.farm);
+    if(f.status!=="verified"||l.qty<=0)return false;
+    if(em&&f.em!==em)return false;if(cat&&l.cat!==cat)return false;if(sur&&!l.surplus)return false;
+    if(q){const hay=[l.p.en,l.p.ar,f.name.en,f.name.ar,f.area.en,f.area.ar,t("c_"+l.cat)].join(" ").toLowerCase();if(!hay.includes(q))return false}
+    return true});
+  $("count").textContent=t("listings",{n:nf(rows.length)});
+  $("listings").innerHTML=rows.length?rows.map(l=>{const f=farmOf(l.farm);return `<article class="card${l.surplus?" surplus":""}">
+    <div class="chips"><span class="chip">${t("c_"+l.cat)}</span>${f.organic?`<span class="chip green">${t("organic")}</span>`:""}${l.surplus?`<span class="chip amber">${t("surplus")}</span>`:""}</div>
+    <h3>${esc(L(l.p))}</h3>
+    <div class="meta">${esc(L(f.name))}<br>${esc(L(f.area))}, ${t("e_"+f.em)}</div>
+    <div class="row"><span class="price num">${nf(l.price)} <small>${t("aed")} ${t("perKg")}</small></span><span class="meta num">${nf(l.qty)} ${t("kg")} ${t("available")}</span></div>
+    <div class="meta">${ageText(l.age)}</div>
+    <button class="btn" type="button" data-res="${l.id}">${t("reserve")}</button></article>`}).join(""):`<div class="empty" style="grid-column:1/-1">${t("noResults")}</div>`;
+}
+function xy(p){return [((p[1]-51.4)/(56.6-51.4))*500+10,((26.1-p[0])/(26.1-22.6))*360+10]}
+function renderFarms(){
+  const refs=[["Abu Dhabi","أبوظبي",[24.45,54.38]],["Dubai","دبي",[25.2,55.27]],["Al Ain","العين",[24.2,55.76]],["Liwa","ليوا",[23.13,53.77]],["Fujairah","الفجيرة",[25.13,56.33]]];
+  let s="";for(let i=1;i<5;i++){s+=`<line class="gridl" x1="${i*104}" y1="0" x2="${i*104}" y2="380"/>`;if(i<4)s+=`<line class="gridl" x1="0" y1="${i*95}" x2="520" y2="${i*95}"/>`}
+  refs.forEach(r=>{const[x,y]=xy(r[2]);s+=`<rect class="ref" x="${x-2}" y="${y-2}" width="4" height="4"/><text x="${x+6}" y="${y+16}">${lang==="ar"?r[1]:r[0]}</text>`});
+  farms.forEach(f=>{const[x,y]=xy(f.pos);s+=`<circle class="dot${f.status==="pending"?" pending":""}" cx="${x}" cy="${y}" r="7"><title>${esc(L(f.name))}</title></circle>`});
+  $("map").innerHTML=s;
+  $("farmlist").innerHTML=farms.map(f=>{const n=listings.filter(l=>l.farm===f.id&&l.qty>0).length;return `<div class="farm"><div class="row"><h3>${esc(L(f.name))}</h3><span class="chip ${f.status==="verified"?"green":"amber"}">${t(f.status)}</span></div>
+    <div class="muted">${esc(L(f.area))}, ${t("e_"+f.em)}</div><div class="chips">${f.organic?`<span class="chip green">${t("organic")}</span>`:""}<span class="chip num">${t("listings",{n:nf(n)})}</span></div></div>`}).join("");
+}
+function renderRegister(){
+  const keep=$("pFarm").value;
+  $("pFarm").innerHTML=farms.filter(f=>f.status==="verified").map(f=>`<option value="${f.id}">${esc(L(f.name))}</option>`).join("");
+  if(keep)$("pFarm").value=keep;
+}
+function bars(el,data,cls){const max=Math.max(1,...data.map(d=>d[1]));
+  el.innerHTML=data.map(d=>`<div class="bar"><span>${d[0]}</span><span class="track"><span class="fill ${cls||""}" style="display:block;width:${(d[1]/max*100).toFixed(1)}%"></span></span><span class="v num">${nf(d[1])} ${t("kg")}</span></div>`).join("")}
+function renderDash(){
+  const live=listings.filter(l=>l.qty>0&&farmOf(l.farm).status==="verified");
+  const avail=live.reduce((a,l)=>a+l.qty,0),sur=live.filter(l=>l.surplus).reduce((a,l)=>a+l.qty,0);
+  $("tiles").innerHTML=[["kFarms",nf(farms.length),""],["kList",nf(live.length),""],["kAvail",nf(avail)+" "+t("kg"),""],["kSur",nf(sur)+" "+t("kg"),"warn"],["kRes",nf(reserved)+" "+t("kg"),"good"]]
+    .map(k=>`<div class="tile ${k[2]}"><b class="num">${k[1]}</b><span>${t(k[0])}</span></div>`).join("");
+  bars($("barsEm"),EMS.map(e=>[t("e_"+e),live.filter(l=>farmOf(l.farm).em===e).reduce((a,l)=>a+l.qty,0)]));
+  bars($("barsCat"),CATS.map(c=>[t("c_"+c),live.filter(l=>l.cat===c).reduce((a,l)=>a+l.qty,0)]),"g");
+  const pend=farms.filter(f=>f.status==="pending");
+  $("pendingList").innerHTML=pend.length?pend.map(f=>`<div class="rowitem"><span><b>${esc(L(f.name))}</b><br><span class="muted">${esc(L(f.area))}, ${t("e_"+f.em)}</span></span><button class="btn" type="button" data-approve="${f.id}">${t("approve")}</button></div>`).join(""):`<div class="muted">${t("noPending")}</div>`;
+  const al=live.filter(l=>l.surplus).sort((a,b)=>b.qty-a.qty);
+  $("alertList").innerHTML=al.length?al.map(l=>{const f=farmOf(l.farm);return `<div class="rowitem alert"><span><b>${esc(L(l.p))}</b>, <span class="num">${nf(l.qty)} ${t("kg")}</span><br><span class="muted">${esc(L(f.name))} · ${ageText(l.age)}</span></span><span class="chip amber">${t("e_"+f.em)}</span></div>`}).join(""):`<div class="muted">${t("noAlerts")}</div>`;
+}
+function renderAll(){applyStatic();renderMarket();renderFarms();renderRegister();renderDash()}
+function route(){const v=["marketplace","farms","register","dashboard"].includes(location.hash.slice(1))?location.hash.slice(1):"marketplace";
+  document.querySelectorAll("section.view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  document.querySelectorAll("[data-nav]").forEach(a=>a.dataset.nav===v?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"))}
+
+["q","fEm","fCat","fSur"].forEach(i=>$(i).addEventListener("input",renderMarket));
+$("langBtn").addEventListener("click",()=>{lang=lang==="en"?"ar":"en";renderAll()});
+addEventListener("hashchange",route);
+function updTotal(){if(current)$("dTotal").textContent=nf((+$("dQty").value||0)*current.price)+" "+t("aed")}
+$("listings").addEventListener("click",e=>{const b=e.target.closest("[data-res]");if(!b)return;
+  current=listings.find(l=>l.id===b.dataset.res);const f=farmOf(current.farm);
+  $("dlgTitle").textContent=t("reserveFrom",{farm:L(f.name)});$("dlgSub").textContent=`${L(current.p)} · ${nf(current.price)} ${t("aed")} ${t("perKg")} · ${nf(current.qty)} ${t("kg")} ${t("available")}`;
+  $("dQty").max=current.qty;$("dQty").value=Math.min(5,current.qty);updTotal();$("dlg").showModal()});
+$("dQty").addEventListener("input",updTotal);
+$("dCancel").addEventListener("click",()=>$("dlg").close());
+$("dlgForm").addEventListener("submit",e=>{e.preventDefault();const q=Math.min(+$("dQty").value,current.qty);if(!(q>0))return;
+  current.qty-=q;reserved+=q;$("dlg").close();toast(t("tReserved",{q:nf(q),p:L(current.p)}));renderMarket();renderFarms();renderDash()});
+$("regForm").addEventListener("submit",e=>{e.preventDefault();const em=$("rEm").value,p=EM_POS[em];
+  farms.push({id:"f"+(nextId++),name:$("rName").value.trim(),em,area:$("rArea").value.trim(),pos:[p[0]-0.12+Math.random()*0.24,p[1]-0.12+Math.random()*0.24],status:"pending",organic:$("rOrg").checked});
+  e.target.reset();toast(t("tRegistered"));renderFarms();renderDash()});
+$("postForm").addEventListener("submit",e=>{e.preventDefault();if(!$("pFarm").value)return;
+  listings.unshift({id:"l"+(nextId++),farm:$("pFarm").value,p:$("pProd").value.trim(),cat:$("pCat").value,price:+$("pPrice").value,qty:+$("pQty").value,age:0,surplus:$("pSur").checked});
+  e.target.reset();toast(t("tPosted"));renderMarket();renderFarms();renderDash()});
+$("pendingList").addEventListener("click",e=>{const b=e.target.closest("[data-approve]");if(!b)return;const f=farmOf(b.dataset.approve);f.status="verified";
+  toast(t("tApproved",{farm:L(f.name)}));renderAll()});
+renderAll();route();
+</script>
+</body>
+</html>
