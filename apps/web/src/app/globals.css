@@ -1,0 +1,157 @@
+@import "tailwindcss";
+
+/*
+  Athar design tokens. One set of names, three sources of values:
+  light (default), dark by system setting, dark/light by explicit choice.
+  Components only ever use the token names.
+  Palette: date-palm green, olive, sandstone, terracotta, paper, earth brown.
+*/
+:root {
+  color-scheme: light;
+  --bg: #f5efe3;
+  --surface: #fbf7ee;
+  --surface-2: #ece2cd;
+  --ink: #2a241d;
+  --muted: #6a5f50;
+  --line: #d9ccb2;
+  --primary: #1f4a35;
+  --primary-ink: #f7f2e6;
+  --olive: #636a3c;
+  --olive-soft: #e3e4cb;
+  --terra: #a94a28;
+  --terra-soft: #f2dccf;
+  --danger: #9a2a24;
+  --danger-soft: #f4d9d5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #1a1915;
+    --surface: #22241e;
+    --surface-2: #2b2f27;
+    --ink: #efe6d3;
+    --muted: #b4a892;
+    --line: #3c3f34;
+    --primary: #8fc09b;
+    --primary-ink: #13201a;
+    --olive: #b9be88;
+    --olive-soft: #2f3323;
+    --terra: #e39370;
+    --terra-soft: #3b271e;
+    --danger: #f09088;
+    --danger-soft: #40211f;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1915;
+  --surface: #22241e;
+  --surface-2: #2b2f27;
+  --ink: #efe6d3;
+  --muted: #b4a892;
+  --line: #3c3f34;
+  --primary: #8fc09b;
+  --primary-ink: #13201a;
+  --olive: #b9be88;
+  --olive-soft: #2f3323;
+  --terra: #e39370;
+  --terra-soft: #3b271e;
+  --danger: #f09088;
+  --danger-soft: #40211f;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-ink: var(--primary-ink);
+  --color-olive: var(--olive);
+  --color-olive-soft: var(--olive-soft);
+  --color-terra: var(--terra);
+  --color-terra-soft: var(--terra-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-sans: "Manrope Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "IBM Plex Sans Arabic", Georgia, serif;
+}
+
+html[lang="ar"] {
+  --font-sans: "IBM Plex Sans Arabic", "Manrope Variable", system-ui, sans-serif;
+  --font-display: "IBM Plex Sans Arabic", "Fraunces Variable", serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+html[lang="ar"] h1,
+html[lang="ar"] h2 {
+  letter-spacing: 0;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 2px;
+}
+
+/* Form controls share one look in both themes. */
+.field-input {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 0.55rem 0.7rem;
+  min-height: 2.6rem;
+}
+.field-input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+/* A quiet woven-palm-frond band used on section dividers. */
+.khoos {
+  height: 10px;
+  background-image: repeating-linear-gradient(135deg, var(--line) 0 2px, transparent 2px 8px),
+    repeating-linear-gradient(45deg, var(--line) 0 2px, transparent 2px 8px);
+}
+
+.leaflet-container {
+  font-family: inherit;
+  background: var(--surface-2);
+}
+.farm-pin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--primary);
+  border: 2px solid var(--surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

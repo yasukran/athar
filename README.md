@@ -1,54 +1,130 @@
-# Athar: UAE farm-to-community platform
+# Athar (أثر)
 
-Team Athar · Tatweer Edition 2 · Track 2: Community
+A farm-to-community platform for the UAE, starting in Al Dhafra (Liwa and the communities around it) and designed to grow to all seven emirates. Farms list what they have, customers and businesses reserve it directly, and authorised officials see aggregated supply and surplus.
 
-Team: Hamid Abbas (leader), Ahmed Kamran, Izaan Ali
+Team Athar · Tatweer Edition 2 · Track 2: Community · Hamid Abbas (leader), Ahmed Kamran, Izaan Ali
 
-> Student prototype. Not an official government service. All farms, listings and figures in the prototype are sample data.
+> Athar is a pilot built by a student team. It is not a government service and has no official partnership with any government entity. UAE Pass, TAMM and ADAFSA integrations are planned, not built.
 
-## The problem
+## What is in this repository
 
-Al Dhafra, especially Liwa, has a deep agricultural heritage, yet most family-run farms still sell through traditional channels and intermediaries. Residents and visitors cannot easily see which farms have fresh produce or how to buy it, and visitors who discover local products at a festival cannot keep buying after they leave. Good harvests go unsold, which means lost income and avoidable food waste.
+| Path | What it is |
+| --- | --- |
+| `apps/web` | The website: Next.js 16 (App Router), TypeScript, Tailwind CSS 4 |
+| `supabase/migrations` | PostgreSQL schema, Row Level Security, business logic and storage policies |
+| `apps/web/scripts/seed.mjs` | Seed script for clearly labelled demonstration data |
+| `tests/db` | Database tests that run on plain PostgreSQL |
+| `docs/STATUS.md` | What is built, what was tested and how, and what is still outstanding |
+| `index.html` | The original single-file clickable prototype (still served by GitHub Pages) |
 
-## What we are building
+The mobile app (Expo) is not built yet. See `docs/STATUS.md`.
 
-A website that starts in Al Dhafra and is designed to scale to all seven emirates. It has three parts:
+## How it works
 
-1. **Farm portal.** Any UAE farm can register, create a profile and post what is available now, with price and quantity.
-2. **Public marketplace.** Residents, visitors and businesses search by area or product, see what is fresh, and reserve directly from the farm.
-3. **Government dashboard.** Authorities see registered farms, supply by region and unsold surplus, so they can direct support and measure food loss.
+- **One backend for every client.** All rules live in the database. The website (and later the mobile app) call the same tables and functions with the signed-in user's own session, so a rule cannot be skipped by using a different client.
+- **Roles.** `customer`, `farmer`, `gov_admin`. People choose customer or farmer at sign-up. Government accounts are created by an administrator; nobody can promote themselves (blocked by column grants and a trigger).
+- **Row Level Security on every table.** The public sees only verified farms and their live listings. Farmers see and edit only their own farms, products and orders. Customers see only their own reservations. Officials read aggregates, not individual orders.
+- **Reservations cannot oversell.** `create_reservation` locks the stock rows, checks the quantity and decrements it in one transaction. Declining or cancelling returns the stock.
+- **Surplus is separate stock.** A farm declares a quantity at a lower price for a time window. Followers of the farm are notified.
+- **No online payment.** Customers reserve and pay the farm directly. Nothing in the code pretends to take payment.
+- **Notifications come from real events** (database triggers and functions), never from sample rows.
+- **Arabic and English, light and dark.** Language and theme are stored separately, in cookies (so the first paint is correct) and in the user's profile (so the choice follows them across devices). Arabic uses right-to-left layout.
 
-## How it fits UAE priorities
+### Database functions the clients call
 
-- **Plant the Emirates and the National Agriculture Centre:** better marketing of local produce and 50% less agricultural waste.
-- **National Food Security Strategy 2051:** sustainable local production enabled by technology.
-- **ne'ma:** halving food loss and waste by 2030.
-- **Digital government:** designed to use UAE Pass for sign-in and to complement TAMM and ADAFSA services. These integrations are proposed, not yet in place.
+| Function | Who | What it does |
+| --- | --- | --- |
+| `search_products(...)` | anyone | Marketplace search, filters, sorting, distance, paging |
+| `create_reservation(...)` | signed-in customer | Atomic reservation with stock check |
+| `update_reservation_status(id, status)` | farm member or the customer | Enforces the allowed status changes; restores stock when needed |
+| `submit_farm_for_verification(...)` | farm member | Moves a draft farm to review |
+| `review_farm(...)`, `set_farm_suspended(...)` | official with the permission | Approve, reject, suspend; written to the audit log |
+| `gov_overview()`, `gov_farms_by_emirate()`, `gov_supply_by_region()`, `gov_surplus_by_month()` | government accounts | Aggregated figures for the dashboard and CSV export |
+| `become_farmer()` | customer | Switches the account to a farmer account |
 
-## Prototype
+## Set up the backend (Supabase)
 
-`index.html` is a single-file clickable prototype with no build step. Open it in a browser, or serve it with GitHub Pages.
+You need a Supabase project. These steps have not been run by the authors of this code against a hosted project (see `docs/STATUS.md`), so check each one as you go.
 
-It includes:
+1. Create a project at supabase.com. Note the **Project URL**, the **anon key** and the **service_role key** (Project Settings → API).
+2. Apply the migrations in order. Either:
+   - Supabase CLI: `supabase link --project-ref <ref>` then `supabase db push`, or
+   - SQL Editor: paste and run each file in `supabase/migrations`, lowest number first.
+3. Authentication → URL Configuration:
+   - Site URL: your site address (for local work, `http://localhost:3000`)
+   - Redirect URLs: add `<site address>/auth/callback`
+4. Authentication → Providers → Email: keep "Confirm email" on for production.
 
-- Marketplace with search, emirate and product filters, and surplus listings
-- Reservation flow (demo only, no real orders)
-- Farm directory with a schematic map
-- Farm registration and listing forms
-- Government dashboard with supply, surplus alerts and farm approval
-- English and Arabic, with right-to-left layout
+### Create a government account
 
-The look follows the UAE Design System guidelines (designsystem.gov.ae): gold primary colour, Inter and Roboto in English, Alexandria and Noto Kufi Arabic in Arabic. It uses no government logos or emblems.
+Government accounts cannot be registered in the app. After the person has signed up normally, run this in the SQL Editor with their email:
 
-## Roadmap
+```sql
+update public.profiles set role = 'gov_admin'
+where id = (select id from auth.users where email = 'person@example.gov.ae');
 
-1. Validate with farmers and visitors at the Liwa festival and with ADAFSA extension staff
-2. Design user flows for farmer, customer and government users
-3. Build the full version (Next.js, Postgres, real maps, role-based access)
-4. Pilot with 5 to 10 Liwa farms
-5. Measure farms registered, listings, orders and surplus saved
-6. Open registration to other emirates and propose integration to government partners
+insert into public.gov_permissions (user_id, can_review_farms, can_suspend, can_export, emirate_scope)
+select id, true, false, true, null   -- null scope = all emirates; or array['AUH']::public.emirate_code[]
+from auth.users where email = 'person@example.gov.ae';
+```
 
-## Turn on GitHub Pages
+### Demonstration data (optional)
 
-Settings → Pages → Source: "Deploy from a branch" → Branch: `main`, folder `/ (root)` → Save. The site appears at `https://yasukran.github.io/<repository-name>/` after a minute or two.
+```bash
+cd apps/web
+SUPABASE_URL=https://<ref>.supabase.co \
+SUPABASE_SERVICE_ROLE_KEY=<service role key> \
+SEED_PASSWORD='<at least 10 characters>' \
+npm run seed
+```
+
+This creates five fictional farms in Al Dhafra, twelve products, three surplus listings, three reservations and five demo accounts (three farmers, a customer, an official). Everything is flagged `is_demo` and shown with a "Demo" badge. `npm run seed -- --reset` removes it all.
+
+The service-role key bypasses all security rules. Use it only for this script on your own machine. Never commit it and never add it to Vercel.
+
+## Run the website locally
+
+```bash
+cd apps/web
+cp .env.example .env.local     # then fill in the three values
+npm install
+npm run dev                    # http://localhost:3000
+```
+
+| Variable | Where | Meaning |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | web | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | web | Supabase anon (public) key |
+| `NEXT_PUBLIC_SITE_URL` | web | Public address of the site, no trailing slash |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SEED_PASSWORD` | seed script only | Never in the web app or Vercel |
+
+Without the first two variables the site still builds and runs, and says "Backend not connected" instead of showing made-up data.
+
+## Deploy the website (Vercel)
+
+Not done yet: it needs your Vercel and Supabase accounts.
+
+1. In Vercel, import the GitHub repository.
+2. Set **Root Directory** to `apps/web`. Framework preset: Next.js. Build and install commands: defaults.
+3. Add the three `NEXT_PUBLIC_` variables for Production (and Preview if you use it). `NEXT_PUBLIC_SITE_URL` is the production address.
+4. Deploy. Then add `<production address>/auth/callback` to the Supabase redirect URLs and set the Supabase Site URL to the production address.
+5. A custom domain only needs steps 3 and 4 repeated with the new address.
+
+## Tests
+
+```bash
+# Database: schema, RLS, workflows and a 20-way concurrent reservation test.
+# Needs an empty PostgreSQL 15+ database and a superuser. Never a real project.
+DATABASE_URL=postgres://postgres@localhost:5432/athar_test ./tests/db/run.sh
+
+# Website
+cd apps/web && npm run typecheck && npm run lint && npm run build
+```
+
+`docs/STATUS.md` lists what each test covers and what has not been tested.
+
+## Design
+
+Palette from Al Dhafra: date-palm green, olive, sandstone, terracotta, paper and earth brown, with a deliberately designed dark theme (earthy charcoal and dark olive, not inverted). Fraunces for English headings, Manrope for interface text, IBM Plex Sans Arabic for Arabic. Fonts are bundled with the app, so nothing is fetched from a font service at run time. All colours come from the tokens in `apps/web/src/app/globals.css`.
+
+There is no photography in the repository. Farms and products without photos show a drawn palm-frond mark; real photos appear when farmers upload them.
