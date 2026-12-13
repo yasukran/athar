@@ -44,3 +44,16 @@ export function normalisePhone(input: string): string | null {
 export function isFuture(value: string) {
   return new Date(value).getTime() > Date.now();
 }
+
+/** "Sweet peppers" -> "sweet-peppers". Used to look up an optional photo by product or farm name. */
+export function slug(value: string | null | undefined) {
+  return (value ?? "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Today's date plus a number of days, as YYYY-MM-DD. */
+export function isoDay(offsetDays = 0) {
+  return new Date(Date.now() + offsetDays * 86400000).toISOString().slice(0, 10);
+}

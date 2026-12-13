@@ -44,7 +44,7 @@ The mobile app (Expo) is not built yet. See `docs/STATUS.md`.
 
 ## Set up the backend (Supabase)
 
-You need a Supabase project. These steps have not been run by the authors of this code against a hosted project (see `docs/STATUS.md`), so check each one as you go.
+You need a Supabase project. When you create it, tick **Grant API access to new tables automatically** (the migrations then narrow those grants; the seed script's service role relies on them).
 
 1. Create a project at supabase.com. Note the **Project URL**, the **anon key** and the **service_role key** (Project Settings → API).
 2. Apply the migrations in order. Either:

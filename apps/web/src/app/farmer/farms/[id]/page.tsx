@@ -21,9 +21,9 @@ export default async function EditFarmPage({ params }: { params: Promise<{ id: s
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   // RLS returns the row only if the farm is public or the user is a member;
-  // the membership check below keeps other farmers out of this edit page.
+  // only the owner may open this edit page (the database refuses other tiers too).
   const [{ data: member }, { data: farmData }, { regions }] = await Promise.all([
-    supabase!.from("farm_members").select("farm_id").eq("farm_id", id).eq("user_id", session.userId).maybeSingle(),
+    supabase!.from("farm_members").select("farm_id").eq("farm_id", id).eq("user_id", session.userId).eq("member_role", "owner").maybeSingle(),
     supabase!.from("farms").select("*").eq("id", id).is("deleted_at", null).maybeSingle(),
     getReference(),
   ]);

@@ -24,6 +24,8 @@ export default async function FarmerOrdersPage() {
   const progress = all.filter((r) => ["accepted", "preparing", "ready"].includes(r.status));
   const history = all.filter((r) => ["completed", "rejected", "cancelled"].includes(r.status));
 
+  const driverOnly = farms.length > 0 && farms.every((f) => f.tier === "driver");
+
   const move = (id: string, status: ReservationStatus, label: string, variant: "primary" | "outline" | "danger" = "primary") => (
     <form action={setReservationStatus} key={status}>
       <input type="hidden" name="id" value={id} />
@@ -32,11 +34,16 @@ export default async function FarmerOrdersPage() {
     </form>
   );
   // The next steps a farm may take from each status (the database enforces the same rules).
+  const tierOf = new Map(farms.map((f) => [f.id, f.tier]));
   const actionsFor = (r: ReservationView) => {
+    // Drivers only confirm delivery of orders that are ready.
+    if (tierOf.get(r.farms?.id ?? "") === "driver") {
+      return r.status === "ready" && r.fulfilment === "delivery" ? [move(r.id, "completed", t.farmer.markDelivered)] : null;
+    }
     if (r.status === "pending") return [move(r.id, "accepted", t.farmer.accept), move(r.id, "rejected", t.farmer.reject, "danger")];
     if (r.status === "accepted") return [move(r.id, "preparing", t.farmer.markPreparing), move(r.id, "ready", t.farmer.markReady, "outline")];
     if (r.status === "preparing") return [move(r.id, "ready", t.farmer.markReady)];
-    if (r.status === "ready") return [move(r.id, "completed", t.farmer.markCompleted)];
+    if (r.status === "ready") return [move(r.id, "completed", r.fulfilment === "delivery" ? t.farmer.markDelivered : t.farmer.markCompleted)];
     return null;
   };
 
@@ -58,7 +65,7 @@ export default async function FarmerOrdersPage() {
   return (
     <>
       <PageHeader title={t.farmer.orders} />
-      {group(t.farmer.incoming, incoming)}
+      {driverOnly ? null : group(t.farmer.incoming, incoming)}
       {group(t.farmer.inProgress, progress)}
       {group(t.farmer.history, history)}
     </>

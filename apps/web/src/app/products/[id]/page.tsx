@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { toggleSaveProduct } from "@/app/actions/products";
 import { ReserveForm } from "@/components/ReserveForm";
-import { Badge, btn, Frond, Notice } from "@/components/ui";
+import { CategoryArt } from "@/components/art";
+import { SlotPhoto } from "@/components/client";
+import { Badge, btn, Notice } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { storageUrl } from "@/lib/env";
-import { date, fill, money, num, pick } from "@/lib/format";
+import { date, fill, money, num, pick, slug } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
 import { db } from "@/lib/supabase/server";
 import type { Emirate, Unit } from "@/lib/types";
@@ -14,6 +16,7 @@ import type { Emirate, Unit } from "@/lib/types";
 type Product = {
   id: string;
   farm_id: string;
+  category_id: string;
   name_en: string | null;
   name_ar: string | null;
   description_en: string | null;
@@ -93,7 +96,10 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
           {cover ? (
             <Image src={cover} alt={name} fill priority sizes="(max-width: 1024px) 100vw, 640px" className="object-cover" />
           ) : (
-            <Frond className="h-full w-full" />
+            <>
+              <CategoryArt kind={p.category_id} className="h-full w-full" />
+                {p.name_en ? <SlotPhoto src={`/images/products/${slug(p.name_en)}.jpg`} /> : null}
+            </>
           )}
         </div>
         {images.length > 1 ? (

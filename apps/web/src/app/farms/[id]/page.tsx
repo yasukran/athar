@@ -2,7 +2,9 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { toggleFollowFarm } from "@/app/actions/farms";
 import { ProductGrid } from "@/components/cards";
-import { Badge, btn, Empty, Frond } from "@/components/ui";
+import { CategoryArt } from "@/components/art";
+import { FarmMapLazy, SlotPhoto } from "@/components/client";
+import { Badge, btn, Empty } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { storageUrl } from "@/lib/env";
 import { fill, num, pick } from "@/lib/format";
@@ -69,7 +71,14 @@ export default async function FarmPage({ params }: { params: Promise<{ id: strin
     <>
       <div className="grid gap-8 border-b border-line pb-8 lg:grid-cols-[1fr_1.2fr] lg:items-end">
         <div className="relative aspect-[16/10] overflow-hidden border border-line">
-          {cover ? <Image src={cover} alt={name} fill priority sizes="(max-width: 1024px) 100vw, 520px" className="object-cover" /> : <Frond className="h-full w-full" />}
+          {cover ? (
+            <Image src={cover} alt={name} fill priority sizes="(max-width: 1024px) 100vw, 520px" className="object-cover" />
+          ) : (
+            <>
+              <CategoryArt kind="farm" className="h-full w-full" />
+              <SlotPhoto src={`/images/farms/${farm.farm_type}.jpg`} />
+            </>
+          )}
         </div>
         <div className="grid gap-3">
           <div className="flex flex-wrap gap-1.5">
@@ -118,6 +127,16 @@ export default async function FarmPage({ params }: { params: Promise<{ id: strin
               {farm.offers_delivery ? <li>{t.farm.deliveryOffered}</li> : null}
             </ul>
           </section>
+          {farm.latitude !== null && farm.longitude !== null ? (
+            <section>
+              <h2 className="mb-2 text-lg">{t.farm.location}</h2>
+              <FarmMapLazy
+                tall={false}
+                openLabel={t.farm.open}
+                farms={[{ id: farm.id, name, place: [region, t.emirates[farm.emirate]].filter(Boolean).join(sep), lat: Number(farm.latitude), lng: Number(farm.longitude), listings: t.farmTypes[farm.farm_type] }]}
+              />
+            </section>
+          ) : null}
           {farm.crops.length > 0 ? (
             <section>
               <h2 className="mb-2 text-lg">{t.farm.crops}</h2>

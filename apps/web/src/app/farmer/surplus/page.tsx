@@ -19,7 +19,7 @@ type Listing = {
 export default async function FarmerSurplusPage() {
   await requireRole("farmer", "/farmer/surplus");
   const { t, lang } = await getDict();
-  const farms = await myFarms();
+  const farms = await myFarms(["owner", "worker"]);
   const supabase = await db();
   const ids = farms.map((f) => f.id);
   const [products, listings] = ids.length

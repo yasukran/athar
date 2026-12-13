@@ -3,7 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
+import { MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
 
 export type MapFarm = { id: string; name: string; place: string; lat: number; lng: number; listings: string };
 
@@ -30,8 +30,18 @@ function useDark() {
   return dark;
 }
 
+/** Zooms the map so every farm is in view; one farm gets a closer view of its area. */
+function FitToFarms({ farms }: { farms: MapFarm[] }) {
+  const map = useMap();
+  useEffect(() => {
+    if (farms.length === 1) map.setView([farms[0].lat, farms[0].lng], 11);
+    else if (farms.length > 1) map.fitBounds(L.latLngBounds(farms.map((f) => [f.lat, f.lng])), { padding: [40, 40], maxZoom: 11 });
+  }, [map, farms]);
+  return null;
+}
+
 /** Interactive map of farms. Markers come from the farm records passed in; nothing is hardcoded. */
-export default function FarmMap({ farms, openLabel }: { farms: MapFarm[]; openLabel: string }) {
+export default function FarmMap({ farms, openLabel, tall = true }: { farms: MapFarm[]; openLabel: string; tall?: boolean }) {
   const dark = useDark();
   const tiles = dark
     ? {
@@ -44,7 +54,8 @@ export default function FarmMap({ farms, openLabel }: { farms: MapFarm[]; openLa
       };
   // Start on Al Dhafra, the pilot region, wide enough to show the rest of the UAE.
   return (
-    <MapContainer center={[24.0, 54.2]} zoom={7} scrollWheelZoom={false} className="h-[26rem] w-full border border-line">
+    <MapContainer center={[24.0, 54.2]} zoom={7} scrollWheelZoom={false} className={`${tall ? "h-[30rem]" : "h-64"} relative z-0 w-full border border-line`}>
+      <FitToFarms farms={farms} />
       <TileLayer key={tiles.url} url={tiles.url} attribution={tiles.attribution} />
       {farms.map((f) => (
         <Marker key={f.id} position={[f.lat, f.lng]} icon={pin}>

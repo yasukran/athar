@@ -198,8 +198,10 @@ create policy regions_read on public.regions for select to anon, authenticated u
 create policy categories_read on public.product_categories for select to anon, authenticated using (true);
 
 -- farms: the public sees verified farms; members and government see their own scope.
+-- The owner check lets INSERT ... RETURNING see the new row before the membership row is visible.
 create policy farms_select on public.farms for select to anon, authenticated
-  using ((status = 'verified' and deleted_at is null) or public.is_farm_member(id) or public.is_gov());
+  using ((status = 'verified' and deleted_at is null) or owner_id = auth.uid()
+         or public.is_farm_member(id) or public.is_gov());
 create policy farms_insert on public.farms for insert to authenticated
   with check (owner_id = auth.uid() and public.current_user_role() = 'farmer');
 create policy farms_update on public.farms for update to authenticated

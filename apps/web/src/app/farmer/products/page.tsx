@@ -16,7 +16,7 @@ type Row = { id: string; farm_id: string; name_en: string | null; name_ar: strin
 export default async function FarmerProductsPage() {
   await requireRole("farmer", "/farmer/products");
   const { t, lang } = await getDict();
-  const farms = await myFarms();
+  const farms = await myFarms(["owner", "worker"]);
   const supabase = await db();
   const ids = farms.map((f) => f.id);
   const { data } = ids.length

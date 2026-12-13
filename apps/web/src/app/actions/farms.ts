@@ -154,3 +154,29 @@ export async function toggleFollowFarm(formData: FormData) {
   revalidatePath(`/farms/${farmId.data}`);
   revalidatePath("/account/saved");
 }
+
+/** Owner adds someone (by their account email) as a worker or driver. The database checks ownership. */
+export async function addTeamMember(_: ActionState, formData: FormData): Promise<ActionState> {
+  const supabase = await db();
+  if (!supabase) return { error: "not_configured" };
+  const farmId = z.string().uuid().safeParse(formData.get("farm_id"));
+  const email = z.string().trim().email().safeParse(formData.get("email"));
+  const role = z.enum(["worker", "driver"]).safeParse(formData.get("role"));
+  if (!farmId.success) return { error: "generic" };
+  if (!email.success) return { error: "invalid_email" };
+  if (!role.success) return { error: "invalid_role" };
+  const { error } = await supabase.rpc("add_farm_member", { p_farm_id: farmId.data, p_email: email.data, p_role: role.data });
+  if (error) return { error: errorKey(error.message) };
+  revalidatePath("/farmer/team");
+  return { ok: true };
+}
+
+export async function removeTeamMember(formData: FormData) {
+  const supabase = await db();
+  if (!supabase) return;
+  const farmId = z.string().uuid().safeParse(formData.get("farm_id"));
+  const userId = z.string().uuid().safeParse(formData.get("user_id"));
+  if (!farmId.success || !userId.success) return;
+  await supabase.rpc("remove_farm_member", { p_farm_id: farmId.data, p_user_id: userId.data });
+  revalidatePath("/farmer/team");
+}

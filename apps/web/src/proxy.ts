@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { env, isConfigured } from "@/lib/env";
 
 const PROTECTED = ["/account", "/farmer", "/gov", "/notifications"];
+// /bulk and /volunteer are public pages that show a sign-in prompt instead of redirecting.
 
 // Refreshes the Supabase session cookie and sends signed-out visitors to the
 // sign-in page for private areas. This is a convenience only: every page and

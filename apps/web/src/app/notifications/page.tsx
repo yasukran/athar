@@ -40,6 +40,21 @@ function render(n: Row, t: Dict, lang: Lang, role: Role): { text: string; href: 
         text: fill(n.payload.approved ? t.notif.farm_review_approved : t.notif.farm_review_rejected, { farm }),
         href: `/farmer/farms/${s("farm_id")}`,
       };
+    case "bulk_request_new":
+      return {
+        text: fill(t.notif.bulk_request_new, { quantity: String(n.payload.quantity ?? ""), unit: t.units[s("unit") as keyof typeof t.units] ?? s("unit"), product: s("product_name") }),
+        href: "/farmer/demand",
+      };
+    case "bulk_offer_new":
+      return { text: fill(t.notif.bulk_offer_new, { farm, product: s("product_name") }), href: "/bulk" };
+    case "bulk_offer_accepted":
+      return { text: fill(t.notif.bulk_offer_accepted, { product: s("product_name") }), href: "/farmer/demand" };
+    case "delivery_ready":
+      return { text: fill(t.notif.delivery_ready, { reference: s("reference"), customer: s("customer_name") }), href: "/farmer/orders" };
+    case "team_added": {
+      const tier = s("member_role") as keyof typeof t.farmer.tiers;
+      return { text: fill(t.notif.team_added, { farm, role: t.farmer.tiers[tier] ?? s("member_role") }), href: "/farmer" };
+    }
     default:
       return { text: n.type, href: "/" };
   }

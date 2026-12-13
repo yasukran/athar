@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { addFarmImage } from "@/app/actions/farms";
 import { addProductImage } from "@/app/actions/products";
 import type { MapFarm } from "@/components/FarmMap";
@@ -15,7 +15,7 @@ const FarmMap = dynamic(() => import("@/components/FarmMap"), {
 });
 
 /** The map needs the browser, so it loads on the client only. */
-export function FarmMapLazy(props: { farms: MapFarm[]; openLabel: string }) {
+export function FarmMapLazy(props: { farms: MapFarm[]; openLabel: string; tall?: boolean }) {
   return <FarmMap {...props} />;
 }
 
@@ -106,4 +106,22 @@ export function ImageUploader({ farmId, productId }: { farmId: string; productId
       </label>
     </div>
   );
+}
+
+/**
+ * Optional photo that sits on top of a drawn illustration. If the file is not
+ * there (for example public/images/categories/dates.jpg has not been added),
+ * it removes itself and the illustration underneath stays visible.
+ */
+export function SlotPhoto({ src, className = "" }: { src: string; className?: string }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [ok, setOk] = useState(true);
+  useEffect(() => {
+    const img = ref.current;
+    if (img && img.complete && img.naturalWidth === 0) setOk(false);
+  }, []);
+  if (!ok) return null;
+  // A plain <img> on purpose: next/image would log an error for every missing optional file.
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img ref={ref} src={src} alt="" loading="lazy" onError={() => setOk(false)} className={`absolute inset-0 h-full w-full object-cover ${className}`} />;
 }

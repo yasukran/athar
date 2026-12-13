@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Badge, Frond } from "@/components/ui";
+import { CategoryArt } from "@/components/art";
+import { SlotPhoto } from "@/components/client";
+import { Badge } from "@/components/ui";
 import { storageUrl } from "@/lib/env";
-import { fill, money, num, pick } from "@/lib/format";
+import { fill, money, num, pick, slug } from "@/lib/format";
 import type { Dict } from "@/lib/i18n/en";
 import type { FarmRow, Lang, ProductRow } from "@/lib/types";
 
@@ -18,7 +20,10 @@ export function ProductCard({ p, t, lang }: { p: ProductRow; t: Dict; lang: Lang
         {image ? (
           <Image src={image} alt="" fill sizes="(max-width: 640px) 100vw, 300px" className="object-cover" />
         ) : (
-          <Frond className="h-full w-full" />
+          <>
+            <CategoryArt kind={p.category_id} className="h-full w-full" />
+            {p.name_en ? <SlotPhoto src={`/images/products/${slug(p.name_en)}.jpg`} /> : null}
+          </>
         )}
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
@@ -75,7 +80,14 @@ export function FarmCard({ f, t, lang, listings }: { f: FarmRow; t: Dict; lang: 
   return (
     <article className="grid grid-cols-[7rem_1fr] border border-line bg-surface">
       <Link href={`/farms/${f.id}`} className="relative block min-h-28 overflow-hidden">
-        {image ? <Image src={image} alt="" fill sizes="112px" className="object-cover" /> : <Frond className="h-full w-full" />}
+        {image ? (
+          <Image src={image} alt="" fill sizes="112px" className="object-cover" />
+        ) : (
+          <>
+            <CategoryArt kind="farm" className="h-full w-full" />
+            <SlotPhoto src={`/images/farms/${f.farm_type}.jpg`} />
+          </>
+        )}
       </Link>
       <div className="grid content-start gap-1.5 p-4">
         <div className="flex flex-wrap gap-1.5">

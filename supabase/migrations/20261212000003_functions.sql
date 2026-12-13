@@ -127,7 +127,7 @@ begin
 
   insert into public.reservations (reference, customer_id, farm_id, fulfilment, pickup_at, delivery_address,
                                    customer_name, customer_phone, customer_note)
-  values ('ATH-' || to_char(now(), 'YYMMDD') || '-' || upper(encode(gen_random_bytes(4), 'hex')),
+  values ('ATH-' || to_char(now(), 'YYMMDD') || '-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8)),
           v_uid, p_farm_id, p_fulfilment, p_pickup_at,
           case when p_fulfilment = 'delivery' then trim(p_delivery_address) end,
           trim(p_customer_name), p_customer_phone, nullif(trim(p_note), ''))

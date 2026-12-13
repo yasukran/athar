@@ -2,15 +2,22 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { requireRole } from "@/lib/auth";
 import { getDict } from "@/lib/i18n";
+import { myFarms } from "@/lib/queries";
 
 export default async function FarmerLayout({ children }: { children: ReactNode }) {
   await requireRole("farmer", "/farmer");
   const { t } = await getDict();
+  const farms = await myFarms();
+  // Links follow the person's tiers. Someone with no farm yet sees everything an owner would.
+  const owner = farms.length === 0 || farms.some((f) => f.tier === "owner");
+  const stock = owner || farms.some((f) => f.tier === "worker");
   const links = [
     ["/farmer", t.farmer.overview],
-    ["/farmer/products", t.farmer.products],
+    ...(stock ? [["/farmer/products", t.farmer.products]] : []),
     ["/farmer/orders", t.farmer.orders],
-    ["/farmer/surplus", t.farmer.surplus],
+    ...(stock ? [["/farmer/surplus", t.farmer.surplus]] : []),
+    ...(stock ? [["/farmer/demand", t.demand.nav]] : []),
+    ...(owner ? [["/farmer/team", t.farmer.team]] : []),
   ];
   return (
     <>

@@ -31,7 +31,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         {t.auth.noAccount}{" "}
         <Link href="/auth/register" className="font-semibold text-ink underline underline-offset-4">{t.nav.register}</Link>
       </p>
-      <p className="mt-6 text-xs text-muted">{t.auth.uaePassNote}</p>
+      <div className="mt-8 border-t border-line pt-6">
+        <button type="button" disabled aria-disabled="true" className="flex w-full cursor-not-allowed items-center justify-between border border-line bg-surface-2 px-4 py-3 font-semibold text-muted">
+          <span>{t.auth.uaePassButton}</span>
+          <span className="rounded-[3px] bg-surface px-2 py-0.5 text-xs">{t.auth.uaePassSoon}</span>
+        </button>
+        <p className="mt-2 text-xs text-muted">{t.auth.uaePassNote}</p>
+      </div>
     </div>
   );
 }

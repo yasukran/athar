@@ -57,8 +57,21 @@ export async function searchProducts(p: SearchParams): Promise<ProductRow[]> {
   return (data ?? []) as ProductRow[];
 }
 
-/** Farms the signed-in user manages. */
-export async function myFarms() {
+export type FarmTier = "owner" | "worker" | "driver";
+export type MyFarm = {
+  id: string;
+  name_en: string | null;
+  name_ar: string | null;
+  status: string;
+  emirate: Emirate;
+  is_demo: boolean;
+  deleted_at: string | null;
+  /** The signed-in user's tier on this farm. */
+  tier: FarmTier;
+};
+
+/** Farms the signed-in user belongs to, with their tier on each. Pass tiers to keep only some. */
+export async function myFarms(tiers?: FarmTier[]): Promise<MyFarm[]> {
   const supabase = await db();
   if (!supabase) return [];
   const {
@@ -67,10 +80,11 @@ export async function myFarms() {
   if (!user) return [];
   const { data } = await supabase
     .from("farm_members")
-    .select("farms(id, name_en, name_ar, status, emirate, is_demo, deleted_at)")
+    .select("member_role, farms(id, name_en, name_ar, status, emirate, is_demo, deleted_at)")
     .eq("user_id", user.id);
-  type Mine = { id: string; name_en: string | null; name_ar: string | null; status: string; emirate: Emirate; is_demo: boolean; deleted_at: string | null };
-  return ((data ?? []) as unknown as { farms: Mine | null }[])
-    .map((r) => r.farms)
-    .filter((f): f is Mine => !!f && !f.deleted_at);
+  type Row = { member_role: FarmTier; farms: Omit<MyFarm, "tier"> | null };
+  return ((data ?? []) as unknown as Row[])
+    .filter((r) => r.farms && !r.farms.deleted_at)
+    .map((r) => ({ ...r.farms!, tier: r.member_role }))
+    .filter((f) => !tiers || tiers.includes(f.tier));
 }

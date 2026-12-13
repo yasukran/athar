@@ -10,8 +10,8 @@ import { getReference, myFarms } from "@/lib/queries";
 export default async function NewProductPage() {
   await requireRole("farmer", "/farmer/products/new");
   const { t, lang } = await getDict();
-  const [farms, { categories }] = await Promise.all([myFarms(), getReference()]);
-  if (farms.length === 0) redirect("/farmer/farms/new");
+  const [farms, { categories }] = await Promise.all([myFarms(["owner", "worker"]), getReference()]);
+  if (farms.length === 0) redirect("/farmer");
   return (
     <>
       <PageHeader title={t.farmer.newProduct} />

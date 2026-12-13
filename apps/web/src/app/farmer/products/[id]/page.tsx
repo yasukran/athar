@@ -19,7 +19,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await db();
   const [farms, { categories }, { data }, images] = await Promise.all([
-    myFarms(),
+    myFarms(["owner", "worker"]),
     getReference(),
     supabase!.from("products").select("*").eq("id", id).is("deleted_at", null).maybeSingle(),
     supabase!.from("product_images").select("id, path").eq("product_id", id).order("created_at"),

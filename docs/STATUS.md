@@ -4,11 +4,30 @@ Last updated 12 December 2026.
 
 ## Summary
 
-The backend (database, security, business logic) and the website are written. The database logic is tested on real PostgreSQL. The website compiles, passes type-checking and linting, and its language and theme behaviour was checked in a browser.
+The backend (database, security, business logic) and the website are written and connected to a live Supabase project (region: Mumbai). The core loop was run end to end in a browser against that project on 12 December 2026:
 
-**The website has not been run against a real Supabase project**, because no project or credentials were available in the build session. Sign-in, the marketplace, reservations, the farmer portal, the government dashboard and photo uploads are therefore written and type-checked but not exercised end to end. Expect to find and fix integration bugs on first connection. Nothing is deployed.
+1. A farmer signed up, registered a farm, submitted it for verification and added a product.
+2. The product was not visible to the public before approval.
+3. A government account approved the farm.
+4. A customer found the product by searching in English and in Arabic, and reserved 10 kg of 30 kg. Stock fell to 20 kg, and a request for more than the remaining stock was refused.
+5. The farmer was notified and moved the order from accepted to completed. The customer was notified at each step.
+6. The farmer declared 15 kg of surplus at a lower price. It appeared under the surplus filter and the follower was notified.
+7. The government dashboard showed the matching figures, and the CSV export worked for the official and was refused (403) for a customer.
 
-The mobile app has not been started.
+Three bugs were found and fixed during this run: the reservation reference used a function Supabase keeps in another schema; a farmer could not read back a farm they had just created; and Supabase's default table grants needed switching on for the service role.
+
+Still not tested: photo uploads, password reset emails, delivery orders, suspending a farm, and the seed script. The website is not deployed yet. The mobile app has not been started. Email confirmation is switched off in the Supabase project for the pilot; switch it on, with a real email provider, before any public launch.
+
+## Added on 13 December (written and database-tested; not yet run on the live site)
+
+- **Farm team tiers:** owner, worker and driver, set per farm by the owner (`/farmer/team`). Workers manage products, stock, surplus and orders; drivers see accepted delivery orders and mark them delivered; only owners see sales figures and the team.
+- **Bulk orders and demand:** customers and businesses post bulk requests (`/bulk`); owners and workers of verified farms see open demand and send offers (`/farmer/demand`); the customer accepts one.
+- **Volunteers:** people offer time to help farms (`/volunteer`); owners of verified farms in the same emirate see the list.
+- **Photographs:** twelve free-licence photos from Wikimedia Commons for the banner, categories, demo products and farm types, credited on `/credits`. Products without a photo show a drawing.
+- **Maps:** the home page and each farm profile now show a map; maps zoom to fit the farms shown.
+- **UAE Pass:** not built. The sign-in page shows a disabled "planned" button. See `docs/UAE_PASS.md`.
+
+These need two database files run on the live project before they work there: `20261213000005_farm_team_roles.sql` and `20261213000006_bulk_requests_volunteers.sql`. Both pass `tests/db` (tiers, demand, offers, volunteers, permission checks).
 
 ## Done
 
@@ -26,11 +45,11 @@ The mobile app has not been started.
 | Storage buckets and policies (photos public, documents private) | Written, **not tested** (needs Supabase Storage) |
 | Seed and reset script for demo data | Written, **not run** (needs a Supabase project) |
 | Website: design tokens, light/dark/system theme, Arabic/English with RTL | Written, checked in a browser |
-| Website: home, marketplace, product, farms + map, farm profile | Written, **not tested against a backend** |
-| Website: sign-up, sign-in, sign-out, password reset, email callback | Written, **not tested against a backend** |
-| Website: customer account, reservations, saved items, notification centre | Written, **not tested against a backend** |
-| Website: farmer portal (farms, verification, products, photos, orders, surplus, sales summary) | Written, **not tested against a backend** |
-| Website: government dashboard, farm reviews, suspend, CSV export | Written, **not tested against a backend** |
+| Website: home, marketplace, product, farms + map, farm profile | Written, tested end to end for the core loop; see Summary |
+| Website: sign-up, sign-in, sign-out, password reset, email callback | Written, tested end to end for the core loop; see Summary |
+| Website: customer account, reservations, saved items, notification centre | Written, tested end to end for the core loop; see Summary |
+| Website: farmer portal (farms, verification, products, photos, orders, surplus, sales summary) | Written, tested end to end for the core loop; see Summary |
+| Website: government dashboard, farm reviews, suspend, CSV export | Written, tested end to end for the core loop; see Summary |
 
 ## How the 22 required checks stand
 
@@ -66,7 +85,7 @@ The mobile app has not been started.
 
 In rough priority order.
 
-1. **Connect a Supabase project and test the website end to end.** Fix what breaks. Run the seed.
+1. Test what the first end-to-end run did not cover: photo uploads, password reset, delivery orders, farm suspension, the seed script.
 2. **Deploy to Vercel** and configure auth redirect URLs.
 3. **Mobile app (Expo React Native, Expo Router, EAS).** Not started. The backend is ready for it: the app would use the same tables and functions with `@supabase/supabase-js`.
 4. Supporting-document upload in the verification form (bucket and policy exist; the form does not upload yet) and document viewing for reviewers.
