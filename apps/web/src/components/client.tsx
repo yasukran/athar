@@ -15,7 +15,7 @@ const FarmMap = dynamic(() => import("@/components/FarmMap"), {
 });
 
 /** The map needs the browser, so it loads on the client only. */
-export function FarmMapLazy(props: { farms: MapFarm[]; openLabel: string; tall?: boolean }) {
+export function FarmMapLazy(props: { farms: MapFarm[]; openLabel: string; tall?: boolean; focusId?: string | null; onPick?: (id: string) => void; className?: string }) {
   return <FarmMap {...props} />;
 }
 

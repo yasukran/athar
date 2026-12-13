@@ -22,46 +22,44 @@ export async function Header() {
     unread = count ?? 0;
   }
 
-  const link = "px-1 py-1 font-semibold hover:text-terra";
+  const link = "whitespace-nowrap rounded-full px-3 py-1.5 font-semibold text-ink/80 hover:bg-surface-2 hover:text-ink";
   const role = session?.profile.role;
   return (
-    <header className="border-b border-line bg-surface">
-      <div className="bg-primary px-4 py-1.5 text-center text-xs text-primary-ink">{t.common.demoBanner}</div>
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
-        <Link href="/" className="me-auto flex items-center gap-2.5">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
+      <div className="bg-primary px-4 py-1 text-center text-xs text-primary-ink">{t.common.demoBanner}</div>
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6">
+        <Link href="/" className="flex items-center gap-2.5">
           <LogoMark />
-          <span className="grid leading-tight">
-            <span className="font-display text-2xl font-semibold text-primary">{t.common.appName}</span>
-            <span className="hidden text-xs text-muted sm:inline">{t.common.tagline}</span>
-          </span>
+          <span className="font-display text-2xl font-bold tracking-tight text-primary">{t.common.appName}</span>
         </Link>
-        <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+        <nav aria-label="Main" className="no-scrollbar order-3 -mx-1 flex w-full items-center gap-0.5 overflow-x-auto text-sm lg:order-none lg:mx-2 lg:w-auto">
           <Link className={link} href="/marketplace">{t.nav.marketplace}</Link>
           <Link className={link} href="/farms">{t.nav.farms}</Link>
-          <Link className={link} href="/marketplace?surplus=1">{t.nav.surplus}</Link>
+          <Link className={`${link} !text-terra`} href="/marketplace?surplus=1">{t.nav.surplus}</Link>
           <Link className={link} href="/bulk">{t.bulk.nav}</Link>
+          <Link className={link} href="/volunteer">{t.volunteer.nav}</Link>
           <Link className={link} href="/how-it-works">{t.nav.how}</Link>
-          {role === "farmer" ? <Link className={link} href="/farmer">{t.nav.farmer}</Link> : null}
-          {role === "gov_admin" ? <Link className={link} href="/gov">{t.nav.gov}</Link> : null}
+          {role === "farmer" ? <Link className={`${link} !text-primary`} href="/farmer">{t.nav.farmer}</Link> : null}
+          {role === "gov_admin" ? <Link className={`${link} !text-primary`} href="/gov">{t.nav.gov}</Link> : null}
         </nav>
-        <div className="flex flex-wrap items-center gap-3 text-sm">
+        <div className="ms-auto flex items-center gap-1.5 text-sm">
           {session ? (
             <>
               <Link className={link} href="/notifications">
                 {t.nav.notifications}
                 {unread > 0 ? (
-                  <span className="ms-1 rounded-full bg-terra px-1.5 py-0.5 text-xs text-surface">{unread}</span>
+                  <span className="ms-1 rounded-full bg-terra px-1.5 py-0.5 text-xs text-white">{unread}</span>
                 ) : null}
               </Link>
               <Link className={link} href="/account">{t.nav.account}</Link>
               <form action={signOut}>
-                <button type="submit" className={`${link} text-muted`}>{t.nav.logout}</button>
+                <button type="submit" className={`${link} !text-muted`}>{t.nav.logout}</button>
               </form>
             </>
           ) : (
             <>
               <Link className={link} href="/auth/login">{t.nav.login}</Link>
-              <Link className="border border-primary px-3 py-1.5 font-semibold text-primary hover:bg-olive-soft" href="/auth/register">
+              <Link className="whitespace-nowrap rounded-full bg-primary px-4 py-1.5 font-semibold text-primary-ink hover:opacity-90" href="/auth/register">
                 {t.nav.register}
               </Link>
             </>

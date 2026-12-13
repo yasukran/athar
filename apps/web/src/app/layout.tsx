@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import "@fontsource-variable/fraunces";
+import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/manrope";
 import "@fontsource/ibm-plex-sans-arabic/400.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
@@ -29,7 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {t.common.skip}
           </a>
           <Header />
-          <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+          <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
             {children}
           </main>
           <Footer />

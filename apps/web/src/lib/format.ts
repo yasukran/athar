@@ -57,3 +57,8 @@ export function slug(value: string | null | undefined) {
 export function isoDay(offsetDays = 0) {
   return new Date(Date.now() + offsetDays * 86400000).toISOString().slice(0, 10);
 }
+
+/** Whole days from now until a timestamp, never less than zero. */
+export function daysUntil(iso: string) {
+  return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));
+}

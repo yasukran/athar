@@ -198,4 +198,4 @@ select (select count(*) from public.farms where is_demo) as demo_farms,
        (select count(*) from public.surplus_listings) as surplus,
        (select count(*) from public.reservations) as orders,
        (select count(*) from public.bulk_requests) as bulk_requests,
-       (select role from public.profiles p join auth.users u on u.id = p.id where u.email = 'official@athar-demo.ae') as official_role;
+       (select p.role from public.profiles p join auth.users u on u.id = p.id where u.email = 'official@athar-demo.ae') as official_role;

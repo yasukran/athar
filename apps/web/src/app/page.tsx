@@ -1,38 +1,29 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { CategoryArt, HeroArt } from "@/components/art";
-import { FarmCard, ProductGrid } from "@/components/cards";
-import { FarmMapLazy, SlotPhoto } from "@/components/client";
+import { ProductCard, ProductGrid } from "@/components/cards";
+import { SlotPhoto } from "@/components/client";
+import { FarmExplorer, MarketBoard, Rail, type BoardItem } from "@/components/home-client";
 import { btn, Empty, NotConfigured } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { isConfigured } from "@/lib/env";
-import { num, pick } from "@/lib/format";
+import { money, num, pick, slug } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
 import { getReference, searchProducts } from "@/lib/queries";
 import { db } from "@/lib/supabase/server";
-import type { FarmRow } from "@/lib/types";
+import type { Emirate, FarmRow } from "@/lib/types";
 
 export default async function HomePage() {
   const { t, lang } = await getDict();
   const session = await getSession();
   const supabase = await db();
 
-  const [{ categories }, surplus, season, recent, dhafra, farmCount, listingCount, emirateRows] = await Promise.all([
+  const [{ categories }, surplus, seasonAll, recent, farmCount, listingCount, farmRows] = await Promise.all([
     getReference(),
-    searchProducts({ surplusOnly: true, limit: 4 }),
-    searchProducts({ inSeason: true, limit: 4 }),
-    searchProducts({ limit: 8 }),
-    supabase
-      ? supabase
-          .from("farms")
-          .select("*, regions!inner(name_en, name_ar, is_pilot)")
-          .eq("status", "verified")
-          .is("deleted_at", null)
-          .eq("regions.is_pilot", true)
-          .order("created_at", { ascending: false })
-          .limit(4)
-      : Promise.resolve({ data: [] }),
-    // The three figures under the hero are live counts of what the public can see.
+    searchProducts({ surplusOnly: true, limit: 10 }),
+    searchProducts({ inSeason: true, limit: 48 }),
+    searchProducts({ limit: 24 }),
+    // The figures in the hero are live counts of what the public can see.
     supabase
       ? supabase.from("farms").select("id", { count: "exact", head: true }).eq("status", "verified").is("deleted_at", null)
       : Promise.resolve({ count: 0 }),
@@ -42,91 +33,120 @@ export default async function HomePage() {
     supabase
       ? supabase
           .from("farms")
-          .select("id, name_en, name_ar, emirate, farm_type, latitude, longitude, regions(name_en, name_ar)")
+          .select("id, name_en, name_ar, emirate, farm_type, latitude, longitude, regions(name_en, name_ar, is_pilot)")
           .eq("status", "verified")
           .is("deleted_at", null)
           .limit(1000)
       : Promise.resolve({ data: [] }),
   ]);
-  const dhafraFarms = (dhafra.data ?? []) as FarmRow[];
-  const allFarms = (emirateRows.data ?? []) as unknown as Pick<FarmRow, "id" | "name_en" | "name_ar" | "emirate" | "farm_type" | "latitude" | "longitude" | "regions">[];
-  const emirates = new Set(allFarms.map((r) => r.emirate)).size;
+  type MapRow = Pick<FarmRow, "id" | "name_en" | "name_ar" | "emirate" | "farm_type" | "latitude" | "longitude"> & {
+    regions: { name_en: string; name_ar: string; is_pilot: boolean } | null;
+  };
+  const allFarms = ((farmRows.data ?? []) as unknown as MapRow[]).filter((f) => f.latitude !== null && f.longitude !== null);
+  const emirateIds = [...new Set(allFarms.map((r) => r.emirate))] as Emirate[];
   const sep = lang === "ar" ? "، " : ", ";
-  const onMap = allFarms
-    .filter((f) => f.latitude !== null && f.longitude !== null)
-    .map((f) => ({
-      id: f.id,
-      name: pick(lang, f.name_en, f.name_ar),
-      place: [f.regions ? pick(lang, f.regions.name_en, f.regions.name_ar) : "", t.emirates[f.emirate]].filter(Boolean).join(sep),
-      lat: Number(f.latitude),
-      lng: Number(f.longitude),
-      listings: t.farmTypes[f.farm_type],
-    }));
+  const onMap = allFarms.map((f) => ({
+    id: f.id,
+    name: pick(lang, f.name_en, f.name_ar),
+    place: [f.regions ? pick(lang, f.regions.name_en, f.regions.name_ar) : "", t.emirates[f.emirate]].filter(Boolean).join(sep),
+    lat: Number(f.latitude),
+    lng: Number(f.longitude),
+    listings: t.farmTypes[f.farm_type],
+  }));
+  const pilot = allFarms.filter((f) => f.regions?.is_pilot).map((f) => f.id);
+  const mapGroups = [
+    ...(pilot.length > 0 ? [{ id: "pilot", name: t.home.dhafraTitle, farmIds: pilot }] : []),
+    ...emirateIds.map((e) => ({ id: e, name: t.emirates[e], farmIds: allFarms.filter((f) => f.emirate === e).map((f) => f.id) })),
+  ];
 
-  const section = (title: string, body: string | null, href: string, children: ReactNode) => (
+  // Only produce with a real season counts as "in season"; year-round products are left out.
+  const season = seasonAll.filter((p) => p.is_seasonal).slice(0, 4);
+  const board: BoardItem[] = [...surplus.slice(0, 3), ...recent.filter((p) => !surplus.some((s) => s.id === p.id))].map((p) => ({
+    id: p.id,
+    name: pick(lang, p.name_en, p.name_ar),
+    farm: pick(lang, p.farm_name_en, p.farm_name_ar),
+    price: money(lang, p.surplus_id ? p.surplus_price_aed : p.price_aed),
+    was: p.surplus_id ? money(lang, p.price_aed) : null,
+    unit: t.units[p.unit],
+    category: p.category_id,
+    photo: p.name_en ? `/images/products/${slug(p.name_en)}.jpg` : null,
+  }));
+
+  const section = (title: string, body: string | null, href: string | null, children: ReactNode) => (
     <section className="mt-16">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-2xl sm:text-3xl">{title}</h2>
-          {body ? <p className="mt-1 max-w-prose text-muted">{body}</p> : null}
+          <h2 className="text-3xl sm:text-4xl">{title}</h2>
+          {body ? <p className="mt-2 max-w-prose text-muted">{body}</p> : null}
         </div>
-        <Link href={href} className={btn("quiet", "sm")}>
-          {t.common.viewAll}
-        </Link>
+        {href ? (
+          <Link href={href} className="rounded-full border border-line px-4 py-1.5 text-sm font-semibold hover:border-primary hover:text-primary">
+            {t.common.viewAll}
+          </Link>
+        ) : null}
       </div>
       {children}
     </section>
   );
 
-  // Alternating picture-and-text blocks that explain the idea in three steps.
   const steps = [
-    { kind: "dates", title: t.home.v1Title, body: t.home.v1Body },
-    { kind: "other", title: t.home.v2Title, body: t.home.v2Body },
-    { kind: "vegetables", title: t.home.v3Title, body: t.home.v3Body },
+    { title: t.home.v1Title, body: t.home.v1Body },
+    { title: t.home.v2Title, body: t.home.v2Body },
+    { title: t.home.v3Title, body: t.home.v3Body },
+  ];
+  const banners = [
+    { title: t.bulk.homeTitle, body: t.bulk.homeBody, href: "/bulk", label: t.bulk.nav, photo: "/images/products/potatoes.jpg" },
+    { title: t.volunteer.homeTitle, body: t.volunteer.homeBody, href: "/volunteer", label: t.volunteer.nav, photo: "/images/farms/open_field.jpg" },
   ];
 
   return (
     <>
-      <section className="relative overflow-hidden border border-line">
-        <div className="relative h-56 sm:h-72">
-          <HeroArt className="absolute inset-0 h-full w-full" />
+      <section className="relative isolate overflow-hidden rounded-[28px] bg-[#0b2a1c] text-white">
+        <HeroArt className="absolute inset-0 -z-20 h-full w-full opacity-40" />
+        <div className="absolute inset-0 -z-20">
           <SlotPhoto src="/images/hero.jpg" />
         </div>
-        <div className="grid gap-6 bg-surface p-6 sm:p-10 lg:grid-cols-[1.5fr_1fr] lg:items-end">
-          <div>
-            <h1 className="max-w-3xl text-4xl leading-tight sm:text-5xl">{t.home.heroTitle}</h1>
-            <p className="mt-4 max-w-xl text-lg text-muted">{t.home.heroBody}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/marketplace" className={btn("primary")}>{t.home.ctaBrowse}</Link>
-              <Link href="/how-it-works" className={btn("outline")}>{t.home.ctaHow}</Link>
-            </div>
-          </div>
-          <form action="/marketplace" className="grid gap-2">
-            <label htmlFor="home-q" className="text-sm font-semibold">
-              {t.common.search}
-            </label>
-            <div className="flex gap-2">
-              <input id="home-q" name="q" type="search" className="field-input" placeholder={t.home.searchPlaceholder} />
-              <button type="submit" className={btn("primary")}>
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#06170e]/90 via-[#06170e]/60 to-[#06170e]/20 rtl:bg-gradient-to-l" />
+        <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.15fr_1fr] lg:items-stretch lg:p-12">
+          <div className="flex min-w-0 flex-col justify-center py-4">
+            <h1 className="max-w-xl text-5xl sm:text-6xl">{t.home.heroTitle}</h1>
+            <p className="mt-5 max-w-lg text-lg text-white/85">{t.home.heroBody}</p>
+            <form action="/marketplace" className="mt-7 flex max-w-lg items-center gap-2 rounded-full bg-white p-1.5 shadow-lg">
+              <label htmlFor="home-q" className="sr-only">
+                {t.common.search}
+              </label>
+              <input
+                id="home-q"
+                name="q"
+                type="search"
+                className="min-w-0 flex-1 rounded-full bg-transparent px-4 py-2 text-[#13211a] outline-none placeholder:text-[#55645a]"
+                placeholder={t.home.searchPlaceholder}
+              />
+              <button type="submit" className="rounded-full bg-[#0e5a38] px-5 py-2.5 font-semibold text-white hover:opacity-90">
                 {t.common.search}
               </button>
+            </form>
+            {isConfigured ? (
+              <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
+                {[
+                  [farmCount.count ?? 0, t.home.statsFarms],
+                  [listingCount.count ?? 0, t.home.statsListings],
+                  [emirateIds.length, t.home.statsEmirates],
+                ].map(([value, label]) => (
+                  <div key={String(label)} className="flex items-baseline gap-2">
+                    <dd className="font-display text-3xl font-bold tabular-nums text-gold">{num(lang, Number(value), 0)}</dd>
+                    <dt className="text-sm text-white/80">{label}</dt>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
+          {isConfigured && board.length > 0 ? (
+            <div className="min-w-0 text-ink">
+              <MarketBoard items={board} categories={categories.map((c) => ({ id: c.id, name: pick(lang, c.name_en, c.name_ar) }))} />
             </div>
-          </form>
+          ) : null}
         </div>
-        {isConfigured ? (
-          <dl className="grid grid-cols-3 divide-x divide-line border-t border-line bg-surface-2 text-center rtl:divide-x-reverse">
-            {[
-              [farmCount.count ?? 0, t.home.statsFarms],
-              [listingCount.count ?? 0, t.home.statsListings],
-              [emirates, t.home.statsEmirates],
-            ].map(([value, label]) => (
-              <div key={String(label)} className="px-3 py-4">
-                <dd className="font-display text-3xl font-semibold tabular-nums">{num(lang, Number(value), 0)}</dd>
-                <dt className="text-sm text-muted">{label}</dt>
-              </div>
-            ))}
-          </dl>
-        ) : null}
       </section>
 
       {!isConfigured ? (
@@ -135,114 +155,97 @@ export default async function HomePage() {
         </div>
       ) : (
         <>
-          <section className="mt-12">
-            <h2 className="mb-4 text-2xl sm:text-3xl">{t.home.browseCategory}</h2>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <section className="mt-12" aria-label={t.home.browseCategory}>
+            <ul className="grid grid-cols-4 gap-x-3 gap-y-5 lg:grid-cols-8">
               {categories.map((c) => (
                 <li key={c.id}>
-                  <Link href={`/marketplace?category=${c.id}`} className="group block border border-line bg-surface hover:border-primary">
-                    <div className="relative aspect-[4/3] overflow-hidden">
+                  <Link href={`/marketplace?category=${c.id}`} className="group grid justify-items-center gap-2 text-center">
+                    <span className="relative block aspect-square w-full max-w-28 overflow-hidden rounded-full bg-surface-2 ring-2 ring-transparent ring-offset-2 ring-offset-bg transition-shadow group-hover:ring-primary">
                       <CategoryArt kind={c.id} className="h-full w-full" />
                       <SlotPhoto src={`/images/categories/${c.id}.jpg`} />
-                    </div>
-                    <p className="px-3 py-2.5 font-semibold group-hover:text-primary">{pick(lang, c.name_en, c.name_ar)}</p>
+                    </span>
+                    <span className="text-sm font-semibold leading-tight group-hover:text-primary">{pick(lang, c.name_en, c.name_ar)}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </section>
 
-          {surplus.length > 0
-            ? section(t.home.surplusTitle, t.home.surplusBody, "/marketplace?surplus=1", <ProductGrid items={surplus} t={t} lang={lang} />)
-            : null}
+          {surplus.length > 0 ? (
+            <section className="mt-16 rounded-[28px] bg-terra-soft p-6 sm:p-8">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="text-3xl text-terra sm:text-4xl">{t.home.surplusTitle}</h2>
+                  <p className="mt-2 max-w-prose text-ink/80">{t.home.surplusBody}</p>
+                </div>
+                <Link href="/marketplace?surplus=1" className="rounded-full bg-terra px-4 py-1.5 text-sm font-semibold text-white hover:opacity-90">
+                  {t.common.viewAll}
+                </Link>
+              </div>
+              <Rail label={t.home.surplusTitle}>
+                {surplus.map((p) => (
+                  <ProductCard key={p.id} p={p} t={t} lang={lang} />
+                ))}
+              </Rail>
+            </section>
+          ) : null}
 
-          {section(
-            t.home.recentTitle,
-            null,
-            "/marketplace",
-            recent.length > 0 ? <ProductGrid items={recent} t={t} lang={lang} /> : <Empty>{t.home.empty}</Empty>,
-          )}
+          {season.length > 0 ? section(t.home.seasonTitle, null, "/marketplace?season=1", <ProductGrid items={season} t={t} lang={lang} />) : null}
         </>
       )}
 
-      <section className="mt-16">
-        <h2 className="mb-6 text-2xl sm:text-3xl">{t.home.valueTitle}</h2>
-        <div className="grid gap-6">
-          {steps.map((s, i) => (
-            <article key={s.title} className="grid items-center gap-6 border border-line bg-surface sm:grid-cols-2">
-              <CategoryArt kind={s.kind} className={`aspect-[16/9] w-full ${i % 2 === 1 ? "sm:order-2" : ""}`} />
-              <div className="p-6">
-                <p className="font-display text-5xl font-semibold text-terra tabular-nums">{num(lang, i + 1, 0)}</p>
-                <h3 className="mt-2 text-xl font-semibold">{s.title}</h3>
-                <p className="mt-2 max-w-prose text-muted">{s.body}</p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {isConfigured && season.length > 0
-        ? section(t.home.seasonTitle, null, "/marketplace?season=1", <ProductGrid items={season} t={t} lang={lang} />)
-        : null}
-
-      {dhafraFarms.length > 0
-        ? section(
-            t.home.dhafraTitle,
-            t.home.dhafraBody,
-            "/farms?emirate=AUH",
-            <div className="grid gap-5 md:grid-cols-2">
-              {dhafraFarms.map((f) => (
-                <FarmCard key={f.id} f={f} t={t} lang={lang} />
-              ))}
-            </div>,
-          )
-        : null}
-
       {onMap.length > 0
-        ? section(t.home.mapTitle, t.home.mapBody, "/farms", <FarmMapLazy farms={onMap} openLabel={t.farm.open} />)
+        ? section(t.home.mapTitle, t.home.mapPick, "/farms", <FarmExplorer farms={onMap} openLabel={t.farm.open} groups={mapGroups} />)
         : null}
 
       <section className="mt-16">
-        <h2 className="mb-5 text-2xl sm:text-3xl">{t.home.whoTitle}</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            [t.how.customersTitle, t.home.whoCustomers],
-            [t.how.farmersTitle, t.home.whoFarmers],
-            [t.how.govTitle, t.home.whoGov],
-          ].map(([title, body]) => (
-            <div key={title} className="border border-line border-t-4 border-t-primary bg-surface p-5">
-              <h3 className="text-lg font-semibold">{title}</h3>
-              <p className="mt-1 text-muted">{body}</p>
-            </div>
+        <h2 className="text-3xl sm:text-4xl">{t.home.valueTitle}</h2>
+        <ol className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
+          {steps.map((s, i) => (
+            <li key={s.title} className="relative border-t-2 border-primary pt-4">
+              <span className="absolute -top-4 grid h-8 w-8 place-items-center rounded-full bg-primary font-display text-sm font-bold text-primary-ink">
+                {num(lang, i + 1, 0)}
+              </span>
+              <h3 className="mt-2 text-xl font-bold">{s.title}</h3>
+              <p className="mt-2 text-muted">{s.body}</p>
+            </li>
           ))}
-        </div>
-        <p className="mt-4">
-          <Link href="/how-it-works" className={btn("quiet", "sm")}>{t.home.ctaHow}</Link>
+        </ol>
+        <p className="mt-6">
+          <Link href="/how-it-works" className={btn("outline", "sm")}>{t.home.ctaHow}</Link>
         </p>
       </section>
 
-      <section className="mt-16 grid gap-4 md:grid-cols-2">
-        {[
-          [t.bulk.homeTitle, t.bulk.homeBody, "/bulk", t.bulk.nav],
-          [t.volunteer.homeTitle, t.volunteer.homeBody, "/volunteer", t.volunteer.nav],
-        ].map(([title, body, href, label]) => (
-          <div key={href} className="grid content-start gap-2 border border-line bg-surface p-6">
-            <h2 className="text-2xl">{title}</h2>
-            <p className="text-muted">{body}</p>
-            <p className="pt-2">
-              <Link href={href} className={btn("outline", "sm")}>{label}</Link>
-            </p>
-          </div>
+      {isConfigured
+        ? section(
+            t.home.recentTitle,
+            null,
+            "/marketplace",
+            recent.length > 0 ? <ProductGrid items={recent.slice(0, 8)} t={t} lang={lang} /> : <Empty>{t.home.empty}</Empty>,
+          )
+        : null}
+
+      <section className="mt-16 grid gap-5 md:grid-cols-2">
+        {banners.map((b) => (
+          <Link key={b.href} href={b.href} className="group relative isolate grid min-h-64 content-end overflow-hidden rounded-[24px] bg-[#0b2a1c] p-7 text-white">
+            <span className="absolute inset-0 -z-20 transition-transform duration-700 group-hover:scale-105">
+              <SlotPhoto src={b.photo} />
+            </span>
+            <span className="absolute inset-0 -z-10 bg-gradient-to-t from-[#06170e]/90 via-[#06170e]/45 to-transparent" />
+            <h2 className="text-3xl">{b.title}</h2>
+            <p className="mt-2 max-w-md text-white/85">{b.body}</p>
+            <span className="mt-4 w-fit rounded-full bg-white px-4 py-1.5 text-sm font-semibold text-[#13211a] group-hover:bg-gold">{b.label}</span>
+          </Link>
         ))}
       </section>
 
       {session?.profile.role !== "farmer" ? (
-        <section className="mt-16 grid gap-3 border border-line bg-surface-2 p-6 sm:grid-cols-[1fr_auto] sm:items-center">
+        <section className="mt-16 grid gap-4 rounded-[24px] bg-primary p-7 text-primary-ink sm:grid-cols-[1fr_auto] sm:items-center sm:p-9">
           <div>
-            <h2 className="text-2xl">{t.home.forFarmersTitle}</h2>
-            <p className="mt-1 max-w-prose text-muted">{t.home.forFarmersBody}</p>
+            <h2 className="text-3xl">{t.home.forFarmersTitle}</h2>
+            <p className="mt-2 max-w-prose opacity-90">{t.home.forFarmersBody}</p>
           </div>
-          <Link href={session ? "/account" : "/auth/register"} className={btn("primary")}>
+          <Link href={session ? "/account" : "/auth/register"} className="rounded-full bg-bg px-5 py-2.5 text-center font-semibold text-ink hover:bg-gold hover:text-[#13211a]">
             {t.home.forFarmersCta}
           </Link>
         </section>

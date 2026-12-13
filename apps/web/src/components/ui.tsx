@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** Button look, usable on <button> and <Link>. */
 export function btn(variant: "primary" | "outline" | "quiet" | "danger" = "primary", size: "md" | "sm" = "md") {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-[4px] font-semibold transition-colors disabled:opacity-60 disabled:cursor-not-allowed";
+    "inline-flex items-center justify-center gap-2 rounded-[10px] font-semibold transition-[background-color,opacity,transform] active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed";
   const sizes = size === "sm" ? "px-3 py-1.5 text-sm" : "px-4 py-2.5 text-[0.95rem]";
   const looks = {
     primary: "bg-primary text-primary-ink hover:opacity-90",
@@ -21,7 +21,7 @@ export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "gree
     terra: "bg-terra-soft text-terra",
     danger: "bg-danger-soft text-danger",
   }[tone];
-  return <span className={`inline-block rounded-[3px] px-2 py-0.5 text-xs font-semibold ${tones}`}>{children}</span>;
+  return <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold ${tones}`}>{children}</span>;
 }
 
 export function Field({
