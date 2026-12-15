@@ -68,3 +68,31 @@ select (select count(*) from public.reservations) as orders,
        (select count(*) from public.reservations where customer_id is null) as guest_orders,
        (select count(*) from public.reservations where payment_status = 'demo_paid') as demo_paid,
        (select count(*) from public.farms where status = 'pending') as pending_farms;
+
+-- Tie some of the order history to the surplus deals, so the surplus figures
+-- on the government dashboard show declared, reserved and collected amounts.
+do $$
+declare r record; v_take numeric;
+begin
+  for r in
+    select i.id, i.quantity, s.id as surplus_id, s.quantity_remaining, s.price_aed, i.reservation_id
+    from public.reservation_items i
+    join public.reservations o on o.id = i.reservation_id
+    join public.surplus_listings s on s.product_id = i.product_id and s.status = 'active'
+    where i.surplus_listing_id is null and o.created_at > now() - interval '6 days' and o.status not in ('cancelled', 'rejected')
+    order by o.created_at
+  loop
+    select quantity_remaining into v_take from public.surplus_listings where id = r.surplus_id;
+    continue when v_take < r.quantity + 5;
+    update public.reservation_items set surplus_listing_id = r.surplus_id, unit_price_aed = r.price_aed where id = r.id;
+    update public.reservations set total_aed = r.quantity * r.price_aed where id = r.reservation_id;
+    update public.surplus_listings set quantity_remaining = quantity_remaining - r.quantity where id = r.surplus_id;
+  end loop;
+end $$;
+select count(*) as surplus_order_lines from public.reservation_items where surplus_listing_id is not null;
+
+-- Put the two pending demo farms into the government review queue.
+insert into public.farm_verification_requests (farm_id, submitted_by)
+select f.id, f.owner_id from public.farms f
+where f.is_demo and f.status = 'pending'
+  and not exists (select 1 from public.farm_verification_requests r where r.farm_id = f.id and r.status = 'pending');

@@ -1,10 +1,72 @@
-# Athar (أثر)
+<p align="center">
+  <img src="docs/screenshots/logo.png" alt="Athar logo: a date palm on sand dunes" width="220">
+</p>
 
-A farm-to-community platform for the UAE, starting in Al Dhafra (Liwa and the communities around it) and designed to grow to all seven emirates. Farms list what they have, customers and businesses reserve it directly, and authorised officials see aggregated supply and surplus.
+<h1 align="center">Athar (أثر)</h1>
 
-Team Athar · Tatweer Edition 2 · Track 2: Community · Hamid Abbas (leader), Ahmed Kamran, Izaan Ali
+<p align="center">
+  <b>UAE farms sell directly to the community.</b><br>
+  A farm-to-community marketplace that starts in Al Dhafra and reaches all seven emirates.
+</p>
 
-> Athar is a pilot built by a student team. It is not a government service and has no official partnership with any government entity. UAE Pass, TAMM and ADAFSA integrations are planned, not built.
+<p align="center">
+  <a href="https://athar-uae.vercel.app"><b>Live demo: athar-uae.vercel.app</b></a>
+  &nbsp;|&nbsp;
+  <a href="docs/athar-walkthrough.mp4">Walkthrough video (4 min)</a>
+  &nbsp;|&nbsp;
+  <a href="docs/STATUS.md">What is built and tested</a>
+</p>
+
+![Athar home page with live farm prices](docs/screenshots/home.jpg)
+
+Team Athar, Tatweer Edition 2, Track 2: Community. Hamid Abbas (leader), Ahmed Kamran, Izaan Ali.
+
+> Athar is a pilot built by a student team. It is not a government service and has no official partnership with any government entity. UAE Pass, TAMM and ADAFSA integrations are planned, not built. Farms, products and orders marked "Demo" are sample data.
+
+## The problem
+
+Small farms in Al Dhafra and across the UAE grow good produce but sell most of it through wholesalers, far from the people who live next to them. Customers cannot see what is available nearby, restaurants cannot easily buy local in bulk, and a harvest that does not sell in time is wasted. Officials have no simple view of local supply and surplus.
+
+## What Athar does
+
+| For | What they get |
+| --- | --- |
+| **Customers** | Browse and search local produce, see live prices and stock, order with or without an account, collect or get delivery, follow farms, and volunteer at harvest time |
+| **Restaurants and shops** | Post a bulk request and let farms reply with offers |
+| **Farm owners** | List products in a minute, manage orders and stock, declare surplus at a lower price, see sales, demand trends, season reminders and a live weather forecast, and add workers and delivery drivers with their own access |
+| **Government officials** | Verify farms before they go public, and see supply, orders and surplus by emirate, region and category, with CSV export |
+
+Everything works in Arabic (right to left) and English, in light and dark themes.
+
+## Screens
+
+| Marketplace | Farms on the map |
+| --- | --- |
+| ![Marketplace](docs/screenshots/marketplace.jpg) | ![Farm map](docs/screenshots/farm-map.jpg) |
+
+| Farm owner overview | Farm owner insights |
+| --- | --- |
+| ![Farmer overview](docs/screenshots/farmer-overview.jpg) | ![Farmer insights](docs/screenshots/farmer-insights.jpg) |
+
+| Orders for the farm | Government dashboard |
+| --- | --- |
+| ![Farm orders](docs/screenshots/farmer-orders.jpg) | ![Government dashboard](docs/screenshots/gov-dashboard.jpg) |
+
+| Demo checkout |
+| --- |
+| ![Demo checkout](docs/screenshots/checkout.jpg) |
+
+## Try it
+
+Open the [live demo](https://athar-uae.vercel.app). You can order as a guest straight away. Three demo accounts (customer, farm owner, government official) exist for judges and testers; ask the team for the sign-in details.
+
+## What is real and what is simulated
+
+- **Real:** accounts and roles, farm verification, listings, stock that cannot be oversold (tested with 20 simultaneous orders), orders and status changes, surplus, bulk requests, volunteering, notifications, the government figures (computed from live rows), the weather forecast (Open-Meteo).
+- **Simulated:** online payment. The checkout is a labelled demo: it asks for no card details, calls no payment provider and moves no money. Paying the farm on collection is the real path.
+- **Sample data:** the farms, products and order history are fictional and marked "Demo". Photos are from Wikimedia Commons and credited on the site's credits page.
+- **Rule-based, not AI:** the farmer insights are simple rules over the farm's own orders, its season calendar and the forecast.
+- **Planned, not built:** UAE Pass sign-in (see `docs/UAE_PASS.md`), TAMM and ADAFSA links, a mobile app, real payments.
 
 ## What is in this repository
 
@@ -26,7 +88,8 @@ The mobile app (Expo) is not built yet. See `docs/STATUS.md`.
 - **Row Level Security on every table.** The public sees only verified farms and their live listings. Farmers see and edit only their own farms, products and orders. Customers see only their own reservations. Officials read aggregates, not individual orders.
 - **Reservations cannot oversell.** `create_reservation` locks the stock rows, checks the quantity and decrements it in one transaction. Declining or cancelling returns the stock.
 - **Surplus is separate stock.** A farm declares a quantity at a lower price for a time window. Followers of the farm are notified.
-- **No online payment.** Customers reserve and pay the farm directly. Nothing in the code pretends to take payment.
+- **Guest orders.** A visitor can order without an account and track the order by its reference.
+- **Payment.** Customers pay the farm directly on collection or delivery. The online checkout is a labelled simulation: no card details, no payment provider, no money moved.
 - **Notifications come from real events** (database triggers and functions), never from sample rows.
 - **Arabic and English, light and dark.** Language and theme are stored separately, in cookies (so the first paint is correct) and in the user's profile (so the choice follows them across devices). Arabic uses right-to-left layout.
 
@@ -125,6 +188,6 @@ cd apps/web && npm run typecheck && npm run lint && npm run build
 
 ## Design
 
-Palette from Al Dhafra: date-palm green, olive, sandstone, terracotta, paper and earth brown, with a deliberately designed dark theme (earthy charcoal and dark olive, not inverted). Fraunces for English headings, Manrope for interface text, IBM Plex Sans Arabic for Arabic. Fonts are bundled with the app, so nothing is fetched from a font service at run time. All colours come from the tokens in `apps/web/src/app/globals.css`.
+White and pale leaf-green surfaces, palm green for actions, tomato red for surplus deals and date gold for highlights, with a matching dark theme. Bricolage Grotesque for English headings, Manrope for interface text, IBM Plex Sans Arabic for Arabic. Fonts are bundled with the app. All colours come from the tokens in `apps/web/src/app/globals.css`.
 
-There is no photography in the repository. Farms and products without photos show a drawn palm-frond mark; real photos appear when farmers upload them.
+Product and farm photos are from Wikimedia Commons under Creative Commons licences; each one is credited in `apps/web/public/images/CREDITS.md` and on the site's credits page.

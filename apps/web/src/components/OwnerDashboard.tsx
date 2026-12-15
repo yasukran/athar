@@ -82,8 +82,9 @@ export async function OwnerDashboard({ farms, t, lang }: { farms: { id: string; 
   }
   const best = [...stats.values()].filter((s) => s.revenue > 0).sort((a, b) => b.revenue - a.revenue).slice(0, 6);
   const trends = [...stats.values()]
-    .filter((s) => s.recent + s.before >= 4)
-    .map((s) => ({ ...s, pct: s.before > 0 ? Math.round((s.recent / s.before - 1) * 100) : 100 }))
+    // Needs a real earlier period to compare with; very large swings are capped so one big order does not dominate.
+    .filter((s) => s.before >= 3 && s.recent + s.before >= 8)
+    .map((s) => ({ ...s, pct: Math.max(-90, Math.min(250, Math.round((s.recent / s.before - 1) * 100))) }))
     .sort((a, b) => Math.abs(b.pct) - Math.abs(a.pct))
     .slice(0, 5);
 
