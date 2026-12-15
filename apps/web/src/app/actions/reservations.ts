@@ -55,7 +55,30 @@ export async function createReservation(_: ActionState, formData: FormData): Pro
   if (error) return { error: errorKey(error.message) };
 
   revalidatePath("/marketplace");
-  redirect(`/account/reservations?ok=${encodeURIComponent((data as { reference: string }).reference)}`);
+  const created = data as { reference: string; customer_id: string | null };
+  const ref = encodeURIComponent(created.reference);
+  if (formData.get("payment") === "online") redirect(`/checkout/${ref}`);
+  // Guests have no account page, so they get a page they can return to with the reference.
+  redirect(created.customer_id ? `/account/reservations?ok=${ref}` : `/order/${ref}?new=1`);
+}
+
+/**
+ * Records the simulated online payment. No payment provider is called and no
+ * card data exists anywhere; the order is only flagged as "demo paid".
+ */
+export async function payDemo(formData: FormData) {
+  const supabase = await db();
+  const reference = String(formData.get("reference") ?? "");
+  if (!supabase || !/^ATH-[A-Z0-9-]{6,24}$/.test(reference)) return;
+  await supabase.rpc("mark_demo_paid", { p_reference: reference });
+  revalidatePath("/farmer/orders");
+  redirect(`/order/${encodeURIComponent(reference)}?new=1`);
+}
+
+/** Sends the "track a guest order" form to that order's page. */
+export async function findOrder(formData: FormData) {
+  const reference = String(formData.get("reference") ?? "").trim().toUpperCase();
+  redirect(/^ATH-[A-Z0-9-]{6,24}$/.test(reference) ? `/order/${encodeURIComponent(reference)}` : "/order?missing=1");
 }
 
 /** Status changes for both sides. The database decides which transitions each party may make. */

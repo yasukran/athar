@@ -15,13 +15,14 @@ export type ReservationView = {
   customer_phone: string;
   customer_note: string | null;
   total_aed: number;
+  payment_status?: "unpaid" | "demo_paid";
   created_at: string;
   farms: { id: string; name_en: string | null; name_ar: string | null } | null;
   reservation_items: { id: string; product_name_en: string | null; product_name_ar: string | null; unit: Unit; quantity: number; unit_price_aed: number; surplus_listing_id: string | null }[];
 };
 
 export const RESERVATION_SELECT =
-  "id, reference, status, fulfilment, pickup_at, delivery_address, customer_name, customer_phone, customer_note, total_aed, created_at, farms(id, name_en, name_ar), reservation_items(id, product_name_en, product_name_ar, unit, quantity, unit_price_aed, surplus_listing_id)";
+  "id, reference, status, fulfilment, pickup_at, delivery_address, customer_name, customer_phone, customer_note, total_aed, payment_status, created_at, farms(id, name_en, name_ar), reservation_items(id, product_name_en, product_name_ar, unit, quantity, unit_price_aed, surplus_listing_id)";
 
 const tone = (s: ReservationStatus) =>
   s === "completed" || s === "ready" || s === "accepted" ? "green" : s === "rejected" || s === "cancelled" ? "danger" : "terra";
@@ -32,7 +33,10 @@ export function ReservationCard({ r, t, lang, forFarm = false, actions }: { r: R
     <article className="grid gap-3 border border-line bg-surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-semibold tabular-nums" dir="ltr">{r.reference}</p>
-        <Badge tone={tone(r.status)}>{t.resStatus[r.status]}</Badge>
+        <span className="flex flex-wrap gap-1.5">
+          <Badge tone={r.payment_status === "demo_paid" ? "green" : "neutral"}>{r.payment_status === "demo_paid" ? t.checkout.paidBadge : t.checkout.unpaidBadge}</Badge>
+          <Badge tone={tone(r.status)}>{t.resStatus[r.status]}</Badge>
+        </span>
       </div>
       <p className="text-sm text-muted">
         {forFarm ? (

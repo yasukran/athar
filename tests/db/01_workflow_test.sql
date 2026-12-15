@@ -122,12 +122,7 @@ do $$ begin
   assert (select count(*) from search_products(p_emirate => 'DXB')) = 0;
   assert (select count(*) from search_products(p_category => 'dates', p_max_price => 30)) = 1;
   assert (select distance_km from search_products(p_sort => 'nearest', p_lat => 24.45, p_lng => 54.38)) between 130 and 200;
-  begin
-    perform create_reservation('aaaaaaaa-0000-0000-0000-000000000001',
-      '[{"product_id":"bbbbbbbb-0000-0000-0000-000000000001","quantity":1}]', 'pickup', 'Anon', '+971501234567');
-    raise exception 'anonymous reservation was allowed';
-  exception when invalid_authorization_specification then null;
-  end;
+  -- Guest orders are allowed since migration 7; 04_guest_test.sql covers them.
 end $$;
 
 -- 7/10. A customer follows the farm and reserves 10 kg; stock drops from 30 to 20.

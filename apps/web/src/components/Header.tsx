@@ -28,7 +28,7 @@ export async function Header() {
     <header className="sticky top-0 z-40 border-b border-line bg-bg/90 backdrop-blur">
       <div className="bg-primary px-4 py-1 text-center text-xs text-primary-ink">{t.common.demoBanner}</div>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/" className="flex items-center gap-1.5 text-primary">
           <LogoMark />
           <span className="font-display text-2xl font-bold tracking-tight text-primary">{t.common.appName}</span>
         </Link>

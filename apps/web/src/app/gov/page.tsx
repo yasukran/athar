@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { FarmMapLazy } from "@/components/client";
 import { BarRow, btn, Empty, PageHeader, Stat } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
-import { num, pick } from "@/lib/format";
+import { fill, num, pick } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
 import { getReference } from "@/lib/queries";
 import { db } from "@/lib/supabase/server";
@@ -20,14 +22,24 @@ export default async function GovOverviewPage() {
   const supabase = await db();
   // Every figure below is computed in the database from live rows; the
   // functions refuse to run for anyone who is not a government account.
-  const [overview, byEmirate, byRegion, byMonth, canExport, { categories }] = await Promise.all([
+  const [overview, byEmirate, byRegion, byMonth, canExport, { categories }, farmRows] = await Promise.all([
     supabase!.rpc("gov_overview"),
     supabase!.rpc("gov_farms_by_emirate"),
     supabase!.rpc("gov_supply_by_region"),
     supabase!.rpc("gov_surplus_by_month"),
     supabase!.rpc("gov_can", { p_permission: "export" }),
     getReference(),
+    supabase!.from("farms").select("id, name_en, name_ar, emirate, farm_type, latitude, longitude").eq("status", "verified").is("deleted_at", null).not("latitude", "is", null).limit(1000),
   ]);
+  type MapRow = { id: string; name_en: string | null; name_ar: string | null; emirate: Emirate; farm_type: keyof typeof t.farmTypes; latitude: number; longitude: number };
+  const onMap = ((farmRows.data ?? []) as MapRow[]).map((f) => ({
+    id: f.id,
+    name: pick(lang, f.name_en, f.name_ar),
+    place: t.emirates[f.emirate],
+    lat: Number(f.latitude),
+    lng: Number(f.longitude),
+    listings: t.farmTypes[f.farm_type],
+  }));
   const o = (overview.data ?? {}) as Overview;
   const emirates = (byEmirate.data ?? []) as ByEmirate[];
   const regions = (byRegion.data ?? []) as ByRegion[];
@@ -36,12 +48,45 @@ export default async function GovOverviewPage() {
   const maxFarms = Math.max(0, ...emirates.map((e) => Number(e.farms)));
   const categoryName = new Map(categories.map((c) => [c.id, pick(lang, c.name_en, c.name_ar)]));
   const monthLabel = (iso: string) => new Intl.DateTimeFormat(lang === "ar" ? "ar-AE" : "en-AE", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
+  // Supply rolled up by category and by region, for the two bar charts.
+  const byCategory = new Map<string, number>();
+  const byPlace = new Map<string, number>();
+  for (const r of regions) {
+    byCategory.set(r.category_id, (byCategory.get(r.category_id) ?? 0) + Number(r.available_kg));
+    const place = `${pick(lang, r.region_en, r.region_ar) || t.emirates[r.emirate]}`;
+    byPlace.set(place, (byPlace.get(place) ?? 0) + Number(r.available_kg));
+  }
+  const catRows = [...byCategory.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const placeRows = [...byPlace.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const share = (part: unknown, whole: unknown) => (Number(whole) > 0 ? Math.round((Number(part) / Number(whole)) * 100) : 0);
+  const declared = Number(o.surplus_declared_kg ?? 0);
+  const flow = [
+    { label: t.gov.sCompleted, kg: Number(o.surplus_completed_kg ?? 0), cls: "bg-primary" },
+    { label: t.gov.sReserved, kg: Math.max(0, Number(o.surplus_reserved_kg ?? 0) - Number(o.surplus_completed_kg ?? 0)), cls: "bg-gold" },
+    { label: t.gov.sUnsold, kg: Number(o.surplus_unsold_kg ?? 0), cls: "bg-terra" },
+  ];
+  const ring = (pct: number, label: string) => (
+    <div className="flex items-center gap-4 rounded-[16px] bg-surface p-5">
+      <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(var(--primary) ${pct * 3.6}deg, var(--surface-2) 0)` }}>
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-surface font-display text-lg font-bold tabular-nums">{n(pct)}%</span>
+      </span>
+      <span className="text-sm text-muted">{label}</span>
+    </div>
+  );
   const cell = "px-3 py-2 text-start";
   const numCell = "px-3 py-2 text-end tabular-nums";
 
   return (
     <>
       <PageHeader title={t.gov.overview} />
+      <div className="mb-5 grid gap-4 lg:grid-cols-[1fr_1fr_1.4fr]">
+        {ring(share(o.farms_verified, o.farms_total), t.dash.govVerifiedShare)}
+        {ring(share(o.reservations_completed, o.reservations_total), t.dash.govFulfil)}
+        <div className={`flex flex-wrap items-center justify-between gap-3 rounded-[16px] p-5 ${Number(o.farms_pending) > 0 ? "bg-terra-soft" : "bg-olive-soft"}`}>
+          <p className="font-semibold">{Number(o.farms_pending) > 0 ? fill(t.dash.govQueue, { n: n(o.farms_pending) }) : t.dash.govNoQueue}</p>
+          <Link href="/gov/farms" className={btn("primary", "sm")}>{t.dash.govQueueCta}</Link>
+        </div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label={t.gov.kFarms} value={n(o.farms_total)} />
         <Stat label={t.gov.kVerified} value={n(o.farms_verified)} tone="green" />
@@ -53,8 +98,55 @@ export default async function GovOverviewPage() {
         <Stat label={t.gov.kCompleted} value={n(o.reservations_completed)} tone="green" />
       </div>
 
+      <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        <section className="rounded-[16px] border border-line p-5">
+          <h2 className="mb-4 text-xl">{t.dash.govByCategory}</h2>
+          <div className="grid gap-3">
+            {catRows.length === 0 ? <p className="text-sm text-muted">{t.gov.noData}</p> : null}
+            {catRows.map(([id, kg]) => (
+              <BarRow key={id} label={categoryName.get(id) ?? id} value={kg} max={catRows[0][1]} display={n(kg)} />
+            ))}
+          </div>
+        </section>
+        <section className="rounded-[16px] border border-line p-5">
+          <h2 className="mb-4 text-xl">{t.dash.govTopRegions}</h2>
+          <div className="grid gap-3">
+            {placeRows.length === 0 ? <p className="text-sm text-muted">{t.gov.noData}</p> : null}
+            {placeRows.map(([place, kg]) => (
+              <BarRow key={place} label={place} value={kg} max={placeRows[0][1]} display={n(kg)} tone="terra" />
+            ))}
+          </div>
+        </section>
+      </div>
+
+      {onMap.length > 0 ? (
+        <section className="mt-10">
+          <h2 className="mb-4 text-xl">{t.dash.govMap}</h2>
+          <FarmMapLazy farms={onMap} openLabel={t.farm.open} className="relative z-0 h-[24rem] w-full rounded-[16px] border border-line" />
+        </section>
+      ) : null}
+
       <section className="mt-12">
         <h2 className="mb-4 text-2xl">{t.gov.surplusTitle}</h2>
+        {declared > 0 ? (
+          <div className="mb-5 rounded-[16px] border border-line p-5">
+            <h3 className="font-bold">{t.dash.govFlow}</h3>
+            <div className="mt-3 flex h-5 overflow-hidden rounded-full bg-surface-2">
+              {flow.map((f) => (
+                <span key={f.label} className={f.cls} style={{ width: `${(f.kg / declared) * 100}%` }} title={`${f.label}: ${n(f.kg, 1)}`} />
+              ))}
+            </div>
+            <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+              {flow.map((f) => (
+                <li key={f.label} className="flex items-center gap-2">
+                  <span className={`h-3 w-3 rounded-full ${f.cls}`} />
+                  {f.label}: <span className="font-semibold tabular-nums">{n(f.kg, 1)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 text-xs text-muted">{t.dash.govFlowNote}</p>
+          </div>
+        ) : null}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Stat label={t.gov.sListings} value={n(o.surplus_listings)} />
           <Stat label={t.gov.sDeclared} value={n(o.surplus_declared_kg, 1)} tone="terra" />

@@ -17,6 +17,7 @@ type Props = {
   offersDelivery: boolean;
   defaultName: string;
   defaultPhone: string;
+  guest?: boolean;
 };
 
 export function ReserveForm(p: Props) {
@@ -24,6 +25,7 @@ export function ReserveForm(p: Props) {
   const [source, setSource] = useState<"surplus" | "regular">(p.surplus ? "surplus" : "regular");
   const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">(p.offersPickup ? "pickup" : "delivery");
   const [quantity, setQuantity] = useState("1");
+  const [payment, setPayment] = useState<"later" | "online">("later");
 
   const active = source === "surplus" && p.surplus ? p.surplus : p.regular!;
   const whole = ["box", "bunch", "piece", "jar"].includes(p.unit);
@@ -103,6 +105,16 @@ export function ReserveForm(p: Props) {
         <textarea id="note" name="note" maxLength={500} rows={2} className="field-input" />
       </Field>
 
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-semibold">{t.checkout.payHow}</legend>
+        {(["later", "online"] as const).map((m) => (
+          <label key={m} className={`flex cursor-pointer items-center gap-2 rounded-[10px] border px-3 py-2 text-sm ${payment === m ? "border-primary bg-olive-soft" : "border-line"}`}>
+            <input type="radio" name="payment" value={m} checked={payment === m} onChange={() => setPayment(m)} />
+            {m === "later" ? t.checkout.payLater : t.checkout.payOnline}
+          </label>
+        ))}
+      </fieldset>
+      {p.guest ? <p className="text-xs text-muted">{t.checkout.guestNote}</p> : null}
       <p className="flex items-baseline justify-between border-t border-line pt-3">
         <span className="text-sm text-muted">{t.account.total}</span>
         <span className="font-display text-2xl font-semibold tabular-nums">

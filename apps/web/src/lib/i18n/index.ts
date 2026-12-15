@@ -20,7 +20,8 @@ export const getLang = cache(async (): Promise<Lang> => {
 
 export const getTheme = cache(async (): Promise<Theme> => {
   const saved = (await cookies()).get(THEME_COOKIE)?.value;
-  return saved === "light" || saved === "dark" ? saved : "system";
+  // Light is the default; "system" is only used when someone picks it.
+  return saved === "dark" || saved === "system" ? saved : "light";
 });
 
 export async function getDict(): Promise<{ t: Dict; lang: Lang }> {

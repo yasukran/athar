@@ -65,11 +65,11 @@ export function PageHeader({ title, lead, actions }: { title: string; lead?: Rea
 }
 
 export function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: "terra" | "green" }) {
-  const edge = tone === "terra" ? "border-s-4 border-s-terra" : tone === "green" ? "border-s-4 border-s-primary" : "";
+  const colour = tone === "terra" ? "text-terra" : tone === "green" ? "text-primary" : "";
   return (
-    <div className={`border border-line bg-surface p-4 ${edge}`}>
-      <div className="font-display text-3xl font-semibold tabular-nums">{value}</div>
-      <div className="mt-1 text-sm text-muted">{label}</div>
+    <div className="rounded-[16px] bg-surface p-5">
+      <div className="text-sm text-muted">{label}</div>
+      <div className={`mt-1 font-display text-4xl font-bold tabular-nums ${colour}`}>{value}</div>
     </div>
   );
 }
@@ -80,8 +80,8 @@ export function BarRow({ label, value, max, display, tone = "green" }: { label: 
   return (
     <div className="grid grid-cols-[minmax(6rem,10rem)_1fr_auto] items-center gap-3 text-sm">
       <span className="truncate">{label}</span>
-      <span className="h-3 bg-surface-2">
-        <span className={`block h-full ${tone === "terra" ? "bg-terra" : "bg-primary"}`} style={{ width: `${width}%` }} />
+      <span className="h-3 overflow-hidden rounded-full bg-surface-2">
+        <span className={`block h-full rounded-full ${tone === "terra" ? "bg-terra" : "bg-primary"}`} style={{ width: `${width}%` }} />
       </span>
       <span className="tabular-nums text-muted">{display}</span>
     </div>

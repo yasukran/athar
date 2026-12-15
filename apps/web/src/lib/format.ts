@@ -62,3 +62,8 @@ export function isoDay(offsetDays = 0) {
 export function daysUntil(iso: string) {
   return Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000));
 }
+
+/** The current time in milliseconds. Kept here so server components stay free of direct clock calls. */
+export function nowMs() {
+  return Date.now();
+}

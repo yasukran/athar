@@ -12,7 +12,7 @@ P="psql $DATABASE_URL -v ON_ERROR_STOP=1 -q"
 
 echo "== applying stub and migrations"
 $P -f tests/db/00_supabase_stub.sql
-for f in supabase/migrations/*_schema.sql supabase/migrations/*_security.sql supabase/migrations/*_functions.sql supabase/migrations/*_farm_team_roles.sql supabase/migrations/*_bulk_requests_volunteers.sql; do
+for f in supabase/migrations/*_schema.sql supabase/migrations/*_security.sql supabase/migrations/*_functions.sql supabase/migrations/*_farm_team_roles.sql supabase/migrations/*_bulk_requests_volunteers.sql supabase/migrations/*_guest_orders_demo_payment.sql; do
   $P -f "$f"
 done
 
@@ -24,6 +24,7 @@ $P -f tests/db/02_team_roles_test.sql
 
 echo "== bulk requests and volunteers"
 $P -f tests/db/03_bulk_volunteer_test.sql
+$P -f tests/db/04_guest_test.sql
 
 echo "== concurrency test: 20 simultaneous reservations of 3 kg against 30 kg of stock"
 $P <<'SQL'

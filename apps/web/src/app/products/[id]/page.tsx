@@ -169,13 +169,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <Notice>{t.product.unavailable}</Notice>
           ) : ownFarm ? (
             <Notice>{t.product.ownFarm}</Notice>
-          ) : !session ? (
-            <div className="grid gap-3">
-              <p className="text-sm text-muted">{t.product.noPayment}</p>
-              <Link href={`/auth/login?next=/products/${p.id}`} className={`${btn("primary")} w-fit`}>{t.product.loginToReserve}</Link>
-            </div>
           ) : (
             <ReserveForm
+              guest={!session}
               productId={p.id}
               farmId={p.farm_id}
               unit={p.unit}
@@ -183,8 +179,8 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               surplus={surplus ? { id: surplus.id, price: Number(surplus.price_aed), stock: Number(surplus.quantity_remaining) } : null}
               offersPickup={p.farms.offers_pickup}
               offersDelivery={p.farms.offers_delivery}
-              defaultName={session.profile.full_name}
-              defaultPhone={session.profile.phone ?? ""}
+              defaultName={session?.profile.full_name ?? ""}
+              defaultPhone={session?.profile.phone ?? ""}
             />
           )}
         </section>

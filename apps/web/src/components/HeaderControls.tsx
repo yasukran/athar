@@ -18,8 +18,7 @@ export function ThemeSwitch({ initial }: { initial: Theme }) {
   function choose(next: Theme) {
     setTheme(next);
     const root = document.documentElement;
-    if (next === "system") root.removeAttribute("data-theme");
-    else root.setAttribute("data-theme", next);
+    root.setAttribute("data-theme", next);
     void savePreferences({ theme: next });
   }
 

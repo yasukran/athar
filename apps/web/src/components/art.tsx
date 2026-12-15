@@ -157,17 +157,14 @@ export function HeroArt({ className = "" }: { className?: string }) {
 }
 
 /** The Athar mark: a date palm over a dune with a low sun. Colours follow the theme. */
-export function LogoMark({ className = "h-9 w-9" }: { className?: string }) {
+export function LogoMark({ className = "h-10 w-14" }: { className?: string }) {
+  // The team's palm-and-dunes mark. It is used as a mask so the lines take the
+  // current text colour and stay readable in light and dark themes.
   return (
-    <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
-      <rect width="48" height="48" rx="11" fill="var(--primary)" />
-      <circle cx="37" cy="12" r="3.2" fill="var(--terra)" />
-      <path d="M9 37c9-5 21-5 30 0" stroke="var(--primary-ink)" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-      <path d="M24 35.5c-1-7.5 0-13.5 1-19.5" stroke="var(--primary-ink)" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-      <path
-        d="M25 16c-5-4-10-3-13 1 5-1 8 0 13-1zM25 16c5-4 10-3 13 1-5-1-8 0-13-1zM25 16c-4-6-9-7-12-6 4 1 8 3 12 6zM25 16c4-6 9-7 12-6-4 1-8 3-12 6zM25 16c-1.5-6 0-9 1-10 1.2 2 1.2 6-1 10z"
-        fill="var(--primary-ink)"
-      />
-    </svg>
+    <span
+      aria-hidden="true"
+      className={`inline-block bg-current ${className}`}
+      style={{ mask: "url(/logo-mark.png) center / contain no-repeat", WebkitMask: "url(/logo-mark.png) center / contain no-repeat" }}
+    />
   );
 }
