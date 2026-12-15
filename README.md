@@ -12,7 +12,9 @@
 <p align="center">
   <a href="https://athar-uae.vercel.app"><b>Live demo: athar-uae.vercel.app</b></a>
   &nbsp;|&nbsp;
-  <a href="docs/athar-walkthrough.mp4">Walkthrough video (4 min)</a>
+  <a href="docs/athar-demo-2min.mp4">Demo video (2 min)</a>
+  &nbsp;|&nbsp;
+  <a href="docs/athar-walkthrough.mp4">Full walkthrough (4 min)</a>
   &nbsp;|&nbsp;
   <a href="docs/STATUS.md">What is built and tested</a>
 </p>
