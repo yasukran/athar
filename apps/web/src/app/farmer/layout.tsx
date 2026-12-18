@@ -17,6 +17,9 @@ export default async function FarmerLayout({ children }: { children: ReactNode }
     ["/farmer/orders", t.farmer.orders],
     ...(stock ? [["/farmer/surplus", t.farmer.surplus]] : []),
     ...(stock ? [["/farmer/demand", t.demand.nav]] : []),
+    ...(stock ? [["/farmer/market", t.mi.nav]] : []),
+    ...(stock ? [["/farmer/resources", t.resources.nav]] : []),
+    ...(stock ? [["/farmer/assistant", t.assistant.nav]] : []),
     ...(owner ? [["/farmer/team", t.farmer.team]] : []),
   ];
   return (
@@ -24,7 +27,7 @@ export default async function FarmerLayout({ children }: { children: ReactNode }
       <nav aria-label={t.farmer.title} className="mb-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-line pb-3 text-sm font-semibold">
         <span className="text-muted">{t.farmer.title}</span>
         {links.map(([href, label]) => (
-          <Link key={href} href={href} className="hover:text-terra">{label}</Link>
+          <Link key={href} href={href} className="hover:text-primary">{label}</Link>
         ))}
       </nav>
       {children}

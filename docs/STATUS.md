@@ -107,3 +107,7 @@ In rough priority order.
 - **"Surplus sold" is not "waste prevented."** The dashboard reports declared, reserved, collected and unsold quantities and says so. It makes no waste-reduction claim.
 - **Officials cannot read individual reservations.** They get aggregates and farm records only.
 - **Farm phone numbers are public** on verified farm profiles, because that is how customers contact the farm.
+
+## Added 18 December 2026
+
+Market Intelligence and Fair Pricing, the Resource Exchange and the farm assistant. Details, data sources, the pricing model and what is simulated are in `docs/MARKET_INTELLIGENCE.md`. Database migration: `supabase/migrations/20261218000008_market_resources_assistant.sql`. Demo data: `supabase/demo_seed_4.sql`.

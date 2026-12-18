@@ -4,6 +4,7 @@ import { saveProduct } from "@/app/actions/products";
 import { ActionForm } from "@/components/ActionForm";
 import { ImageUploader } from "@/components/client";
 import { ProductFields, type ProductEdit } from "@/components/farmer-forms";
+import { PriceAdvisor } from "@/components/PriceAdvisor";
 import { PageHeader } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
 import { storageUrl } from "@/lib/env";
@@ -36,6 +37,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           <h2 className="mb-4 text-xl">{t.farmer.editProduct}</h2>
           <ActionForm action={saveProduct} submitLabel={t.common.save}>
             <ProductFields t={t} lang={lang} categories={categories} farms={farms} product={product} />
+            <PriceAdvisor />
           </ActionForm>
         </section>
         <section className="h-fit border border-line bg-surface p-6">

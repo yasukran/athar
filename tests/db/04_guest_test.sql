@@ -6,7 +6,7 @@ begin
     from public.products p join public.farms f on f.id = p.farm_id
    where p.status = 'active' and f.status = 'verified' and f.offers_pickup and p.quantity_available >= 2 and p.deleted_at is null limit 1;
   if v_prod is null then raise exception 'no product to test with'; end if;
-  perform set_config('request.jwt.claims', '{}', true);
+  perform set_config('request.jwt.claim.sub', '', true);
   set local role anon;
   v_res := public.create_reservation(v_farm, jsonb_build_array(jsonb_build_object('product_id', v_prod, 'quantity', 1)),
                                      'pickup', 'Guest Tester', '+971501234567');

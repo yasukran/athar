@@ -114,14 +114,18 @@ export function ProductFields({
   categories,
   farms,
   product,
+  prefill,
 }: {
   t: Dict;
   lang: Lang;
   categories: Category[];
   farms: { id: string; name_en: string | null; name_ar: string | null }[];
   product?: ProductEdit;
+  /** Starting values for a new listing, for example a draft read from the assistant. */
+  prefill?: Partial<ProductEdit>;
 }) {
   const p = t.farmer.p;
+  const d: Partial<ProductEdit> | undefined = product ?? prefill;
   const months = (id: string, label: string, value: number | null | undefined) => (
     <Field label={label} htmlFor={id}>
       <select id={id} name={id} defaultValue={value ?? ""} className="field-input">
@@ -137,58 +141,58 @@ export function ProductFields({
       {product ? <input type="hidden" name="id" value={product.id} /> : null}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={p.farm} htmlFor="farm_id">
-          <select id="farm_id" name="farm_id" defaultValue={product?.farm_id ?? farms[0]?.id} className="field-input">
+          <select id="farm_id" name="farm_id" defaultValue={d?.farm_id ?? farms[0]?.id} className="field-input">
             {farms.map((f) => (
               <option key={f.id} value={f.id}>{pick(lang, f.name_en, f.name_ar)}</option>
             ))}
           </select>
         </Field>
         <Field label={p.category} htmlFor="category_id">
-          <select id="category_id" name="category_id" defaultValue={product?.category_id ?? categories[0]?.id} className="field-input">
+          <select id="category_id" name="category_id" defaultValue={d?.category_id ?? categories[0]?.id} className="field-input">
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{pick(lang, c.name_en, c.name_ar)}</option>
             ))}
           </select>
         </Field>
         <Field label={p.nameEn} htmlFor="name_en">
-          <input id="name_en" name="name_en" maxLength={120} defaultValue={product?.name_en ?? ""} className="field-input" dir="ltr" />
+          <input id="name_en" name="name_en" maxLength={120} defaultValue={d?.name_en ?? ""} className="field-input" dir="ltr" />
         </Field>
         <Field label={p.nameAr} htmlFor="name_ar">
-          <input id="name_ar" name="name_ar" maxLength={120} defaultValue={product?.name_ar ?? ""} className="field-input" dir="rtl" />
+          <input id="name_ar" name="name_ar" maxLength={120} defaultValue={d?.name_ar ?? ""} className="field-input" dir="rtl" />
         </Field>
         <Field label={p.unit} htmlFor="unit">
-          <select id="unit" name="unit" defaultValue={product?.unit ?? "kg"} className="field-input">
+          <select id="unit" name="unit" defaultValue={d?.unit ?? "kg"} className="field-input">
             {UNITS.map((u) => (
               <option key={u} value={u}>{t.units[u]}</option>
             ))}
           </select>
         </Field>
         <Field label={p.price} htmlFor="price_aed">
-          <input id="price_aed" name="price_aed" type="number" required min="0.01" step="0.01" defaultValue={product?.price_aed ?? ""} className="field-input" dir="ltr" />
+          <input id="price_aed" name="price_aed" type="number" required min="0.01" step="0.01" defaultValue={d?.price_aed ?? ""} className="field-input" dir="ltr" />
         </Field>
         <Field label={p.quantity} htmlFor="quantity_available">
-          <input id="quantity_available" name="quantity_available" type="number" required min="0" step="0.01" defaultValue={product?.quantity_available ?? ""} className="field-input" dir="ltr" />
+          <input id="quantity_available" name="quantity_available" type="number" required min="0" step="0.01" defaultValue={d?.quantity_available ?? ""} className="field-input" dir="ltr" />
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={`${p.descEn} (${t.common.optional})`} htmlFor="description_en">
-          <textarea id="description_en" name="description_en" rows={3} maxLength={2000} defaultValue={product?.description_en ?? ""} className="field-input" dir="ltr" />
+          <textarea id="description_en" name="description_en" rows={3} maxLength={2000} defaultValue={d?.description_en ?? ""} className="field-input" dir="ltr" />
         </Field>
         <Field label={`${p.descAr} (${t.common.optional})`} htmlFor="description_ar">
-          <textarea id="description_ar" name="description_ar" rows={3} maxLength={2000} defaultValue={product?.description_ar ?? ""} className="field-input" dir="rtl" />
+          <textarea id="description_ar" name="description_ar" rows={3} maxLength={2000} defaultValue={d?.description_ar ?? ""} className="field-input" dir="rtl" />
         </Field>
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="is_seasonal" defaultChecked={product?.is_seasonal ?? false} /> {p.seasonal}
+        <input type="checkbox" name="is_seasonal" defaultChecked={d?.is_seasonal ?? false} /> {p.seasonal}
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
-        {months("season_start_month", p.seasonStart, product?.season_start_month)}
-        {months("season_end_month", p.seasonEnd, product?.season_end_month)}
+        {months("season_start_month", p.seasonStart, d?.season_start_month)}
+        {months("season_end_month", p.seasonEnd, d?.season_end_month)}
         <Field label={`${p.availableFrom} (${t.common.optional})`} htmlFor="available_from">
-          <input id="available_from" name="available_from" type="date" defaultValue={product?.available_from ?? ""} className="field-input" />
+          <input id="available_from" name="available_from" type="date" defaultValue={d?.available_from ?? ""} className="field-input" />
         </Field>
         <Field label={`${p.availableUntil} (${t.common.optional})`} htmlFor="available_until">
-          <input id="available_until" name="available_until" type="date" defaultValue={product?.available_until ?? ""} className="field-input" />
+          <input id="available_until" name="available_until" type="date" defaultValue={d?.available_until ?? ""} className="field-input" />
         </Field>
       </div>
     </>

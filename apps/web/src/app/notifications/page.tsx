@@ -55,6 +55,12 @@ function render(n: Row, t: Dict, lang: Lang, role: Role): { text: string; href: 
       const tier = s("member_role") as keyof typeof t.farmer.tiers;
       return { text: fill(t.notif.team_added, { farm, role: t.farmer.tiers[tier] ?? s("member_role") }), href: "/farmer" };
     }
+    case "resource_request_new":
+      return { text: fill(t.notif.resource_request_new, { resource: s("resource_name"), from: s("start_date"), to: s("end_date") }), href: "/farmer/resources?tab=requests" };
+    case "resource_request_status": {
+      const status = s("status") as keyof typeof t.resources.status;
+      return { text: fill(t.notif.resource_request_status, { resource: s("resource_name"), status: t.resources.status[status] ?? s("status") }), href: "/farmer/resources?tab=requests" };
+    }
     default:
       return { text: n.type, href: "/" };
   }

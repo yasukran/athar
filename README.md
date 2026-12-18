@@ -33,7 +33,7 @@ Small farms in Al Dhafra and across the UAE grow good produce but sell most of i
 | --- | --- |
 | **Customers** | Browse and search local produce, see live prices and stock, order with or without an account, collect or get delivery, follow farms, and volunteer at harvest time |
 | **Restaurants and shops** | Post a bulk request and let farms reply with offers |
-| **Farm owners** | List products in a minute, manage orders and stock, declare surplus at a lower price, see sales, demand trends, season reminders and a live weather forecast, and add workers and delivery drivers with their own access |
+| **Farm owners** | Check a fair price before listing (market reference, season, supply and demand), rent or lend equipment on the Resource Exchange, ask the farm assistant, list products in a minute, manage orders and stock, declare surplus at a lower price, see sales, demand trends, season reminders and a live weather forecast, and add workers and delivery drivers with their own access |
 | **Government officials** | Verify farms before they go public, and see supply, orders and surplus by emirate, region and category, with CSV export |
 
 Everything works in Arabic (right to left) and English, in light and dark themes.
@@ -65,7 +65,8 @@ Open the [live demo](https://athar-uae.vercel.app). You can order as a guest str
 - **Real:** accounts and roles, farm verification, listings, stock that cannot be oversold (tested with 20 simultaneous orders), orders and status changes, surplus, bulk requests, volunteering, notifications, the government figures (computed from live rows), the weather forecast (Open-Meteo).
 - **Simulated:** online payment. The checkout is a labelled demo: it asks for no card details, calls no payment provider and moves no money. Paying the farm on collection is the real path.
 - **Sample data:** the farms, products and order history are fictional and marked "Demo". Photos are from Wikimedia Commons and credited on the site's credits page.
-- **Rule-based, not AI:** the farmer insights are simple rules over the farm's own orders, its season calendar and the forecast.
+- **Simulated market prices:** the reference prices in Market Intelligence are a labelled demonstration dataset, not real UAE market prices. The fair-price engine itself is real and tested. See `docs/MARKET_INTELLIGENCE.md`.
+- **Rule-based by default:** the farmer insights and the farm assistant work from fixed rules over real platform data. AI wording for the assistant is optional and needs an API key that the project does not have yet.
 - **Planned, not built:** UAE Pass sign-in (see `docs/UAE_PASS.md`), TAMM and ADAFSA links, a mobile app, real payments.
 
 ## What is in this repository
