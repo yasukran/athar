@@ -98,6 +98,8 @@ export function FarmCard({ f, t, lang, listings }: { f: FarmRow; t: Dict; lang: 
       <div className="grid content-start gap-1.5 p-4">
         <div className="flex flex-wrap gap-1.5">
           <Badge tone="green">{t.farmTypes[f.farm_type]}</Badge>
+          {f.offers_pickup ? <Badge>{t.pickup.badgePickup}</Badge> : null}
+          {f.offers_delivery ? <Badge tone="terra">{t.pickup.badgeDelivery}</Badge> : null}
           {f.is_demo ? <Badge>{t.common.demo}</Badge> : null}
         </div>
         <h3 className="text-lg font-bold leading-snug">

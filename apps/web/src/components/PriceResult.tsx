@@ -34,7 +34,11 @@ export function PriceResult({ r, t, lang }: { r: Recommendation; t: Dict; lang: 
   const tone = r.position?.where === "within" ? "text-primary" : "text-terra";
   return (
     <div className="grid gap-4">
-      {r.demoData ? <p className="rounded-[10px] bg-terra-soft px-3 py-2 text-xs font-semibold text-terra">{t.mi.classes.demo}: {t.mi.demoBanner}</p> : null}
+      {r.demoData ? (
+        <p className="rounded-[10px] bg-terra-soft px-3 py-2 text-xs font-semibold text-terra">
+          {fill(t.mi.insufficient, { n: num(lang, r.realCount, 0), need: num(lang, r.realNeeded, 0) })}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p>
           <span className="block text-sm text-muted">{t.mi.fair}</span>
@@ -56,6 +60,19 @@ export function PriceResult({ r, t, lang }: { r: Recommendation; t: Dict; lang: 
         <p className="text-sm">
           <span className={`font-bold ${tone}`}>{t.mi.where[r.position.where]}</span>{" "}
           ({t.mi.yours}: {money(lang, r.position.proposed)}, {r.position.pct > 0 ? "+" : ""}{num(lang, r.position.pct, 0)}%). {t.mi.advice[r.position.where]}
+        </p>
+      ) : null}
+      {r.position && r.wholesale ? (
+        <p className="rounded-[10px] bg-surface px-3 py-2 text-sm">
+          {fill(t.mi.sentence, {
+            price: money(lang, r.position.proposed),
+            unit: t.units[r.unit],
+            median: money(lang, r.wholesale.median),
+            n: num(lang, r.wholesale.n, 0),
+            kind: r.demoData ? t.mi.classes.demo : t.mi.classes.recent,
+            pct: num(lang, Math.abs(Math.round((r.position.proposed / r.wholesale.median - 1) * 100)), 0),
+            dir: r.position.proposed >= r.wholesale.median ? t.mi.above : t.mi.below,
+          })}
         </p>
       ) : null}
       <p className="text-sm">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Badge, btn, Notice } from "@/components/ui";
 import { date, money, num, pick } from "@/lib/format";
+import { hoursText, mapLink } from "@/lib/hours";
 import { getDict } from "@/lib/i18n";
 import { orderByReference } from "@/lib/orders";
 
@@ -72,6 +73,27 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
             {money(lang, o.total_aed)} <span className="text-sm font-normal text-muted">{t.common.aed}</span>
           </span>
         </p>
+        {o.fulfilment === "pickup" ? (
+          <div className="grid gap-1.5 rounded-[12px] bg-olive-soft p-4 text-sm">
+            <p className="flex flex-wrap items-center gap-2">
+              <Badge tone="green">{t.pickup.badgePickup}</Badge>
+              {o.pickup_at ? (
+                <span>
+                  {t.pickup.yourSlot}: <b className="tabular-nums">{date(lang, o.pickup_at, true)}</b>
+                </span>
+              ) : null}
+            </p>
+            {o.farm_hours ? <p>{t.pickup.hours}: <span className="tabular-nums">{hoursText(o.farm_hours, t, lang)}</span></p> : null}
+            <p className="flex flex-wrap gap-x-4 gap-y-1 font-semibold">
+              {o.farm_latitude !== null && o.farm_longitude !== null ? (
+                <a href={mapLink(Number(o.farm_latitude), Number(o.farm_longitude))} target="_blank" rel="noreferrer" className="underline underline-offset-4">{t.pickup.openMap}</a>
+              ) : null}
+              {o.pickup_at ? <Link href={`/visit?stops=${o.farm_id}&date=${o.pickup_at.slice(0, 10)}`} className="underline underline-offset-4">{t.pickup.addToTrip}</Link> : null}
+            </p>
+          </div>
+        ) : (
+          <p><Badge tone="terra">{t.pickup.badgeDelivery}</Badge></p>
+        )}
         <p className="text-sm text-muted">
           <Link href={`/farms/${o.farm_id}`} className="font-semibold text-ink underline underline-offset-4">{pick(lang, o.farm_name_en, o.farm_name_ar)}</Link>
           {o.farm_phone ? (

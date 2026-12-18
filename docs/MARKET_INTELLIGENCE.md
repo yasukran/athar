@@ -90,3 +90,19 @@ A chat that answers from the farm's own data on Athar. Topics: prices (calls the
 ## Not built
 
 Real market data feed; demand from searches and views; price comparison of different quality grades in the source data; several years of real history; booking calendar view; in-app messaging between farms; payment for rentals.
+
+## Update, 19 December 2026
+
+- **Farmer-reported prices.** Farm owners and workers can report a price they saw at a market (`/farmer/market`, "Report a price you saw"). Reports are stored as real observations (`source_id = 'farmer-reported'`, `data_class = 'recent'`), one per person, product, market and day, and are not independently verified.
+- **Real data takes over.** Once a product has 4 real observations in the last 120 days, the engine uses only real observations for it. Until then the result carries an "insufficient real data" warning and stays rated low.
+- **Plain comparison sentence.** The price check now states the farmer's price, the median of the comparable wholesale observations, how many there were, and whether they were real or simulated.
+- **Not built:** an automatic refresh from an external provider. No provider with a documented API and reuse terms was found, so nothing is fetched on a schedule. `market_sources` and `market_observations` are ready for one.
+
+## Trip planner and visitor insights (`/visit`)
+
+- Destinations are verified farms on Athar. Demo farms are labelled. No other attractions are listed, because we did not load any third-party place data; OpenStreetMap is the planned source.
+- Distances and drive times are estimates from straight-line distance (x 1.3 at 70 km/h). No routing service is connected, and the page says so.
+- A signed-in visitor's booked pickups for the chosen date are added to the itinerary automatically, with a warning if they would arrive after the slot.
+- "Suggest a trip" is rule-based: it picks open farms that match the chosen interests and fit the time available, nearest first. It is not a language model.
+- Trips are saved in the browser and can be shared as a link. They are not stored on the server.
+- Visitor insights show only what Athar has: verified farms open to visitors and, for officials, pickups booked in the next 7 days. Visitor numbers and event calendars are shown as "not available". Athar does not track people or devices.

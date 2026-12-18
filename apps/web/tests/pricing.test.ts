@@ -22,4 +22,10 @@ const stale = recommend(p, obs.filter((o) => o.observed_on < day(130)), null, { 
 if (!stale.ok || stale.confidence > 35) throw new Error("stale data must cap confidence");
 if (matchProduct("fresh tomatoes grade a", [p])?.key !== "tomatoes" || matchProduct("mint", [p]) !== null) throw new Error("match");
 if (withoutOutliers([1, 1, 1, 1, 1, 1, 50], (x) => x).removed !== 1) throw new Error("outlier");
+// Real reports take over from simulated data once there are enough of them.
+const demoSet = Array.from({ length: 30 }, (_, i) => mk(i * 2, 3, "demo"));
+const fewReal = recommend(p, [...demoSet, mk(1, 6), mk(2, 6)], null, { unit: "kg" }, now);
+if (!fewReal.ok || !fewReal.demoData || fewReal.realCount !== 2) throw new Error("two real reports must not replace the demo set");
+const enoughReal = recommend(p, [...demoSet, mk(1, 6), mk(2, 6.2), mk(3, 5.8), mk(4, 6), mk(5, 6.1)], null, { unit: "kg" }, now);
+if (!enoughReal.ok || enoughReal.demoData || enoughReal.fair < 6 || enoughReal.wholesale?.median !== 6) throw new Error("five real reports must be used alone: " + JSON.stringify(enoughReal.ok && enoughReal.fair));
 console.log("ENGINE TESTS PASSED");

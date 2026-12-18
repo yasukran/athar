@@ -80,6 +80,11 @@ export type Recommendation = {
   confidence: number;
   confidenceLevel: "high" | "medium" | "low";
   demoData: boolean;
+  /** Real (non-simulated) observations from the last 120 days, and how many are needed before they are used alone. */
+  realCount: number;
+  realNeeded: number;
+  /** The comparable wholesale observations behind the reference, before any adjustment. */
+  wholesale: { median: number; min: number; max: number; n: number } | null;
   dataClasses: DataClass[];
   sources: string[];
   factors: Factor[];
@@ -137,14 +142,20 @@ export function recommend(product: MarketProduct, all: Observation[], sd: Supply
   const age = (o: Observation) => (now - new Date(o.observed_on).getTime()) / DAY;
   const direct = (o: Observation) => Number(o.price_aed) * PRICING.toDirect[o.market_type];
 
+  // Real observations are used alone as soon as there are enough of them.
+  // Until then the simulated set fills in, and the result says so.
+  const genuine = sameUnit.filter((o) => o.data_class !== "demo");
+  const realCount = genuine.filter((o) => age(o) <= PRICING.recentDays).length;
+  const basis = realCount >= PRICING.minCurrent ? genuine : sameUnit;
+
   let window = PRICING.freshDays;
-  let current = sameUnit.filter((o) => age(o) <= window);
+  let current = basis.filter((o) => age(o) <= window);
   if (current.length < PRICING.minCurrent) {
     window = PRICING.recentDays;
-    current = sameUnit.filter((o) => age(o) <= window);
+    current = basis.filter((o) => age(o) <= window);
   }
   const usedFallback = current.length < PRICING.minCurrent;
-  const pool = usedFallback ? sameUnit : current;
+  const pool = usedFallback ? basis : current;
   const { kept, removed } = withoutOutliers(pool, direct);
   const base = median(kept.map(direct));
   const dates = kept.map((o) => o.observed_on).sort();
@@ -153,7 +164,7 @@ export function recommend(product: MarketProduct, all: Observation[], sd: Supply
   // Season. Fresh observations already carry this month's level, so the index is
   // only applied when the engine had to fall back on the whole history.
   const month = new Date(now).getUTCMonth();
-  const historical = sameUnit.filter((o) => o.market_type !== "retail");
+  const historical = basis.filter((o) => o.market_type !== "retail");
   const thisMonth = historical.filter((o) => new Date(o.observed_on).getUTCMonth() === month);
   const index = thisMonth.length >= 4 && historical.length >= 24 ? median(thisMonth.map(direct)) / median(historical.map(direct)) : null;
   const seasonPct = usedFallback && index !== null ? (index - 1) * PRICING.seasonWeight : 0;
@@ -227,6 +238,12 @@ export function recommend(product: MarketProduct, all: Observation[], sd: Supply
     dataClasses: classes,
     sources: [...new Set(kept.map((o) => o.source_id))],
     factors,
+    realCount,
+    realNeeded: PRICING.minCurrent,
+    wholesale: (() => {
+      const w = kept.filter((o) => o.market_type === "wholesale").map((o) => Number(o.price_aed));
+      return w.length === 0 ? null : { median: round2(median(w)), min: Math.min(...w), max: Math.max(...w), n: w.length };
+    })(),
     position: proposed === null ? null : { proposed, pct: Math.round((proposed / fair - 1) * 100), where: proposed < min ? "below" : proposed > max ? "above" : "within" },
     newest: dates[dates.length - 1],
   };

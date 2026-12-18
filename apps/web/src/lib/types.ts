@@ -73,6 +73,10 @@ export type FarmRow = {
   practices: string[];
   offers_pickup: boolean;
   offers_delivery: boolean;
+  open_time?: string;
+  close_time?: string;
+  open_days?: number[];
+  pickup_slot_capacity?: number;
   cover_image_path: string | null;
   status: FarmStatus;
   is_demo: boolean;

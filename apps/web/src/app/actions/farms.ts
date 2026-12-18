@@ -76,9 +76,20 @@ export async function saveFarm(_: ActionState, formData: FormData): Promise<Acti
   const offersDelivery = formData.get("offers_delivery") === "on";
   if (!offersPickup && !offersDelivery) return { error: "fulfilment_required" };
 
+  const time = (v: FormDataEntryValue | null, fallback: string) => (/^\d{2}:\d{2}/.test(String(v ?? "")) ? `${String(v).slice(0, 2)}:00` : fallback);
+  const openTime = time(formData.get("open_time"), "08:00");
+  const closeTime = time(formData.get("close_time"), "18:00");
+  const openDays = [...new Set(formData.getAll("open_days").map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))].sort();
+  if (closeTime <= openTime || openDays.length === 0) return { error: "required" };
+  const capacity = Math.min(100, Math.max(1, Math.round(Number(formData.get("pickup_slot_capacity")) || 4)));
+
   const row = {
     ...parsed.data,
     phone,
+    open_time: openTime,
+    close_time: closeTime,
+    open_days: openDays,
+    pickup_slot_capacity: capacity,
     crops: list(formData.get("crops")),
     practices: list(formData.get("practices")),
     offers_pickup: offersPickup,

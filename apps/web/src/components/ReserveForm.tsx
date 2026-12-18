@@ -18,6 +18,7 @@ type Props = {
   defaultName: string;
   defaultPhone: string;
   guest?: boolean;
+  slots: { slot: string; remaining: number }[];
 };
 
 export function ReserveForm(p: Props) {
@@ -26,6 +27,12 @@ export function ReserveForm(p: Props) {
   const [fulfilment, setFulfilment] = useState<"pickup" | "delivery">(p.offersPickup ? "pickup" : "delivery");
   const [quantity, setQuantity] = useState("1");
   const [payment, setPayment] = useState<"later" | "online">("later");
+  // Slots grouped by UAE calendar day, so the customer picks a day and then a time.
+  const dayKey = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dubai" }).format(new Date(iso));
+  const days = [...new Set(p.slots.map((s) => dayKey(s.slot)))];
+  const [day, setDay] = useState(days[0] ?? "");
+  const [slot, setSlot] = useState("");
+  const locale = lang === "ar" ? "ar-AE" : "en-AE";
 
   const active = source === "surplus" && p.surplus ? p.surplus : p.regular!;
   const whole = ["box", "bunch", "piece", "jar"].includes(p.unit);
@@ -86,9 +93,32 @@ export function ReserveForm(p: Props) {
       </fieldset>
 
       {fulfilment === "pickup" ? (
-        <Field label={`${t.product.pickupAt} (${t.common.optional})`} htmlFor="pickup_at">
-          <input id="pickup_at" name="pickup_at" type="datetime-local" className="field-input" />
-        </Field>
+        <fieldset className="grid gap-2">
+          <legend className="mb-1 text-sm font-semibold">{t.pickup.slot}</legend>
+          <input type="hidden" name="pickup_slot" value={slot} />
+          {days.length === 0 ? (
+            <p className="text-sm text-terra">{t.pickup.noSlots}</p>
+          ) : (
+            <>
+              <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1">
+                {days.map((d) => (
+                  <button key={d} type="button" aria-pressed={day === d} onClick={() => { setDay(d); setSlot(""); }} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${day === d ? "bg-primary text-primary-ink" : "bg-surface-2 hover:bg-olive-soft"}`}>
+                    {new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(d))}
+                  </button>
+                ))}
+              </div>
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+                {p.slots.filter((s) => dayKey(s.slot) === day).map((s) => (
+                  <button key={s.slot} type="button" aria-pressed={slot === s.slot} onClick={() => setSlot(s.slot)} className={`rounded-[10px] border px-2 py-2 text-sm tabular-nums ${slot === s.slot ? "border-primary bg-olive-soft font-bold" : "border-line hover:border-primary"}`}>
+                    {new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: "Asia/Dubai" }).format(new Date(s.slot))}
+                    {s.remaining <= 2 ? <span className="block text-[0.65rem] font-normal text-terra">{t.pickup.left.replace("{n}", String(s.remaining))}</span> : null}
+                  </button>
+                ))}
+              </div>
+              <p className="text-xs text-muted">{slot ? "" : t.pickup.slotHelp}</p>
+            </>
+          )}
+        </fieldset>
       ) : (
         <Field label={t.product.address} htmlFor="address">
           <input id="address" name="address" required maxLength={300} className="field-input" autoComplete="street-address" />

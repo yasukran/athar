@@ -37,7 +37,7 @@ export async function requireRole(role: Role, next: string): Promise<Session> {
 
 /** Maps database and auth error messages to translation keys in `errors`. */
 const KNOWN = [
-  "own_resource", "booking_conflict", "invalid_dates", "outside_availability", "already_requested", "resource_unavailable", "farmers_only",
+  "duplicate_report", "pickup_slot_required", "pickup_slot_full", "pickup_slot_invalid", "own_resource", "booking_conflict", "invalid_dates", "outside_availability", "already_requested", "resource_unavailable", "farmers_only",
   "not_authenticated", "forbidden", "insufficient_stock", "product_unavailable", "farm_unavailable",
   "invalid_quantity", "whole_units_only", "delivery_unavailable", "pickup_unavailable", "address_required",
   "pickup_in_past", "own_farm", "invalid_transition", "reason_required", "farm_not_submittable", "out_of_scope", "user_not_found", "cannot_change_owner", "invalid_role", "offer_not_found",

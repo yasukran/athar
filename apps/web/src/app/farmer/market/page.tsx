@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { reportPrice } from "@/app/actions/market";
+import { ActionForm } from "@/components/ActionForm";
 import { PriceResult } from "@/components/PriceResult";
 import { TransportCompare } from "@/components/TransportCompare";
-import { Badge, btn, Empty, Notice, PageHeader } from "@/components/ui";
+import { Badge, btn, Empty, Field, Notice, PageHeader } from "@/components/ui";
 import { requireRole } from "@/lib/auth";
-import { fill, money, nowMs, num, pick } from "@/lib/format";
+import { fill, isoDay, money, nowMs, num, pick } from "@/lib/format";
 import { getDict } from "@/lib/i18n";
 import { byEmirate, marketProducts, marketSources, matchProduct, median, monthlySeries, observationsFor, PRICING, recommend, situation, supplyDemand } from "@/lib/market";
 import { myFarms } from "@/lib/queries";
 import { db } from "@/lib/supabase/server";
-import type { Emirate, Unit } from "@/lib/types";
+import { EMIRATES, type Emirate, type Unit } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Market Intelligence" };
 
@@ -53,6 +55,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
   const current = obs.filter((o) => o.unit === product.unit && o.market_type === "wholesale" && (now - new Date(o.observed_on).getTime()) / 86400000 <= PRICING.freshDays);
   const prices = current.map((o) => Number(o.price_aed));
   const anyDemo = obs.some((o) => o.data_class === "demo");
+  const real = obs.filter((o) => o.data_class !== "demo" && (now - new Date(o.observed_on).getTime()) / 86400000 <= PRICING.recentDays);
 
   // Supply and demand for every product with some activity on Athar.
   const active = sd.filter((s) => Number(s.listed_qty) > 0 || Number(s.ordered_qty_30d) > 0 || Number(s.bulk_qty) > 0);
@@ -242,6 +245,54 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
               })}
             </ul>
           ),
+        )}
+
+        {panel(
+          t.mi.reportTitle,
+          t.mi.reportLead,
+          <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+            <ActionForm action={reportPrice} submitLabel={t.mi.reportSend} successMessage={t.mi.reportThanks}>
+              <input type="hidden" name="product_key" value={product.key} />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label={t.mi.reportMarket} htmlFor="market_name">
+                  <input id="market_name" name="market_name" required minLength={2} maxLength={120} className="field-input" />
+                </Field>
+                <Field label={t.resources.emirate} htmlFor="emirate">
+                  <select id="emirate" name="emirate" defaultValue={home ?? "AUH"} className="field-input">
+                    {EMIRATES.map((e) => <option key={e} value={e}>{t.emirates[e]}</option>)}
+                  </select>
+                </Field>
+                <Field label={t.mi.reportType} htmlFor="market_type">
+                  <select id="market_type" name="market_type" defaultValue="wholesale" className="field-input">
+                    {(["wholesale", "retail", "farm_gate"] as const).map((m) => <option key={m} value={m}>{t.mi.types[m]}</option>)}
+                  </select>
+                </Field>
+                <Field label={fill(t.mi.reportPrice, { unit: t.units[product.unit] })} htmlFor="price_aed">
+                  <input id="price_aed" name="price_aed" type="number" required min="0.01" step="0.01" className="field-input" dir="ltr" />
+                </Field>
+                <Field label={t.mi.reportDate} htmlFor="observed_on">
+                  <input id="observed_on" name="observed_on" type="date" required defaultValue={isoDay(0)} min={isoDay(-14)} max={isoDay(0)} className="field-input" dir="ltr" />
+                </Field>
+              </div>
+            </ActionForm>
+            <div>
+              <h3 className="font-bold">{t.mi.reportsTitle}</h3>
+              <p className="mt-1 text-xs text-muted">{fill(t.mi.reportsCount, { n: num(lang, real.length, 0), need: num(lang, PRICING.minCurrent, 0) })}</p>
+              {real.length === 0 ? (
+                <p className="mt-3 text-sm text-muted">{t.mi.reportsNone}</p>
+              ) : (
+                <ul className="mt-3 grid gap-1.5 text-sm">
+                  {real.slice(0, 8).map((o, i) => (
+                    <li key={i} className="flex justify-between gap-3 rounded-[10px] bg-surface px-3 py-2">
+                      <span>{o.market_name}, {t.emirates[o.emirate]} <span className="text-muted">({t.mi.types[o.market_type]}, {o.observed_on})</span></span>
+                      <span className="font-semibold tabular-nums">{money(lang, Number(o.price_aed))}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>,
+          "report",
         )}
 
         {panel(

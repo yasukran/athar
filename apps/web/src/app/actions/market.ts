@@ -1,9 +1,10 @@
 "use server";
-import { getSession } from "@/lib/auth";
+import { revalidatePath } from "next/cache";
+import { errorKey, getSession } from "@/lib/auth";
 import { nowMs } from "@/lib/format";
 import { recommendFor, type Freshness, type Grade, type NoRecommendation, type Recommendation } from "@/lib/market";
 import { db } from "@/lib/supabase/server";
-import type { Emirate, Unit } from "@/lib/types";
+import type { ActionState, Emirate, Unit } from "@/lib/types";
 
 const UNITS = ["kg", "g", "box", "bunch", "piece", "litre", "jar"];
 
@@ -40,4 +41,35 @@ export async function analysePrice(input: {
     });
   }
   return result;
+}
+
+/** A farm owner or worker records a price they saw. Stored as a real observation, apart from demo data. */
+export async function reportPrice(_: ActionState, formData: FormData): Promise<ActionState> {
+  const session = await getSession();
+  const supabase = await db();
+  if (!session || !supabase) return { error: "not_authenticated" };
+  const key = String(formData.get("product_key") ?? "");
+  const emirate = String(formData.get("emirate") ?? "");
+  const market = String(formData.get("market_name") ?? "").trim().slice(0, 120);
+  const type = String(formData.get("market_type") ?? "");
+  const price = Number(formData.get("price_aed"));
+  const day = String(formData.get("observed_on") ?? "");
+  if (!key || market.length < 2 || !["wholesale", "retail", "farm_gate"].includes(type) || !(price > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return { error: "required" };
+  const { data: product } = await supabase.from("market_products").select("unit").eq("key", key).maybeSingle();
+  if (!product) return { error: "required" };
+  const { error } = await supabase.from("market_observations").insert({
+    product_key: key,
+    emirate,
+    market_name: market,
+    market_type: type,
+    price_aed: Math.round(price * 100) / 100,
+    unit: product.unit,
+    source_id: "farmer-reported",
+    data_class: "recent",
+    observed_on: day,
+    reported_by: session.userId,
+  });
+  if (error) return { error: error.message.includes("duplicate") ? "duplicate_report" : errorKey(error.message) };
+  revalidatePath("/farmer/market");
+  return { ok: true };
 }

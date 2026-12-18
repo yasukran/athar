@@ -1,6 +1,7 @@
 import { Field } from "@/components/ui";
 import { pick } from "@/lib/format";
 import type { Dict } from "@/lib/i18n/en";
+import { QuickAdd } from "@/components/QuickAdd";
 import { EMIRATES, FARM_TYPES, UNITS, type Category, type FarmRow, type Lang, type Region, type Unit } from "@/lib/types";
 
 /** Fields for creating or editing a farm. Rendered inside an ActionForm. */
@@ -85,6 +86,29 @@ export function FarmFields({ t, lang, regions, farm, ownerName }: { t: Dict; lan
           <input type="checkbox" name="offers_delivery" defaultChecked={farm?.offers_delivery ?? false} /> {f.offersDelivery}
         </label>
       </div>
+      <fieldset className="grid gap-3 rounded-[12px] border border-line p-4">
+        <legend className="px-1 text-sm font-semibold">{t.pickup.hours}</legend>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label={t.pickup.opens} htmlFor="open_time">
+            <input id="open_time" name="open_time" type="time" step="3600" required defaultValue={(farm?.open_time ?? "08:00").slice(0, 5)} className="field-input" dir="ltr" />
+          </Field>
+          <Field label={t.pickup.closes} htmlFor="close_time">
+            <input id="close_time" name="close_time" type="time" step="3600" required defaultValue={(farm?.close_time ?? "18:00").slice(0, 5)} className="field-input" dir="ltr" />
+          </Field>
+          <Field label={t.pickup.capacity} htmlFor="pickup_slot_capacity">
+            <input id="pickup_slot_capacity" name="pickup_slot_capacity" type="number" min="1" max="100" required defaultValue={farm?.pickup_slot_capacity ?? 4} className="field-input" dir="ltr" />
+          </Field>
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <span className="font-semibold">{t.pickup.days}:</span>
+          {[0, 1, 2, 3, 4, 5, 6].map((d) => (
+            <label key={d} className="flex items-center gap-1.5">
+              <input type="checkbox" name="open_days" value={d} defaultChecked={(farm?.open_days ?? [0, 1, 2, 3, 4, 5, 6]).includes(d)} />
+              {new Intl.DateTimeFormat(lang === "ar" ? "ar-AE" : "en-AE", { weekday: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 10, 1 + d)))}
+            </label>
+          ))}
+        </div>
+      </fieldset>
     </>
   );
 }
@@ -172,6 +196,7 @@ export function ProductFields({
         </Field>
         <Field label={p.quantity} htmlFor="quantity_available">
           <input id="quantity_available" name="quantity_available" type="number" required min="0" step="0.01" defaultValue={d?.quantity_available ?? ""} className="field-input" dir="ltr" />
+          <QuickAdd target="quantity_available" steps={[5, 10, 25, 50]} label={t.pickup.quickAdd} />
         </Field>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">

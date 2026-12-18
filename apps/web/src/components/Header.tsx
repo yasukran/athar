@@ -35,6 +35,7 @@ export async function Header() {
         <nav aria-label="Main" className="no-scrollbar order-3 -mx-1 flex w-full items-center gap-0.5 overflow-x-auto text-sm lg:order-none lg:mx-2 lg:w-auto">
           <Link className={link} href="/marketplace">{t.nav.marketplace}</Link>
           <Link className={link} href="/farms">{t.nav.farms}</Link>
+          <Link className={link} href="/visit">{t.visit.nav}</Link>
           <Link className={`${link} !text-terra`} href="/marketplace?surplus=1">{t.nav.surplus}</Link>
           <Link className={link} href="/bulk">{t.bulk.nav}</Link>
           <Link className={link} href="/volunteer">{t.volunteer.nav}</Link>

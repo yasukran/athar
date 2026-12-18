@@ -8,6 +8,7 @@ import { Badge, btn, Empty } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { storageUrl } from "@/lib/env";
 import { fill, num, pick } from "@/lib/format";
+import { hoursText } from "@/lib/hours";
 import { getDict } from "@/lib/i18n";
 import { db } from "@/lib/supabase/server";
 import type { FarmRow, ProductRow } from "@/lib/types";
@@ -126,6 +127,11 @@ export default async function FarmPage({ params }: { params: Promise<{ id: strin
               {farm.offers_pickup ? <li>{t.farm.pickupOffered}</li> : null}
               {farm.offers_delivery ? <li>{t.farm.deliveryOffered}</li> : null}
             </ul>
+            {farm.open_time ? (
+              <p className="mt-3">
+                <span className="font-semibold">{t.pickup.hours}:</span> <span className="tabular-nums">{hoursText({ open_time: farm.open_time, close_time: farm.close_time ?? "18:00", open_days: farm.open_days ?? [0, 1, 2, 3, 4, 5, 6] }, t, lang)}</span>
+              </p>
+            ) : null}
           </section>
           {farm.latitude !== null && farm.longitude !== null ? (
             <section>

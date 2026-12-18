@@ -33,12 +33,11 @@ export async function createReservation(_: ActionState, formData: FormData): Pro
   const address = String(formData.get("address") ?? "").trim();
   if (fulfilment === "delivery" && !address) return { error: "address_required" };
 
-  // The time field has no zone; reservations are for farms in the UAE (UTC+4).
-  const pickupRaw = String(formData.get("pickup_at") ?? "");
+  // Collection needs one of the farm's free one-hour slots; the database checks hours and capacity again.
   let pickupAt: string | null = null;
-  if (fulfilment === "pickup" && pickupRaw) {
-    const d = new Date(`${pickupRaw}:00+04:00`);
-    if (Number.isNaN(d.getTime())) return { error: "invalid_date" };
+  if (fulfilment === "pickup") {
+    const d = new Date(String(formData.get("pickup_slot") ?? ""));
+    if (Number.isNaN(d.getTime())) return { error: "pickup_slot_required" };
     pickupAt = d.toISOString();
   }
 

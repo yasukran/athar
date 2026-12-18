@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { toggleSaveProduct } from "@/app/actions/products";
 import { ReserveForm } from "@/components/ReserveForm";
+import { FarmMapLazy } from "@/components/client";
 import { CategoryArt } from "@/components/art";
 import { SlotPhoto } from "@/components/client";
 import { Badge, btn, Notice } from "@/components/ui";
 import { getSession } from "@/lib/auth";
 import { storageUrl } from "@/lib/env";
 import { date, fill, money, num, pick, slug } from "@/lib/format";
+import { hoursText, mapLink, type Slot } from "@/lib/hours";
 import { getDict } from "@/lib/i18n";
 import { db } from "@/lib/supabase/server";
 import type { Emirate, Unit } from "@/lib/types";
@@ -35,6 +37,7 @@ type Product = {
   farms: {
     id: string; name_en: string | null; name_ar: string | null; emirate: Emirate; status: string;
     offers_pickup: boolean; offers_delivery: boolean; regions: { name_en: string; name_ar: string } | null;
+    address: string | null; latitude: number | null; longitude: number | null; open_time: string; close_time: string; open_days: number[];
   };
 };
 
@@ -47,7 +50,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   const { data } = await supabase
     .from("products")
     .select(
-      "*, product_categories(name_en, name_ar), product_images(path, sort_order), farms!inner(id, name_en, name_ar, emirate, status, offers_pickup, offers_delivery, regions(name_en, name_ar))",
+      "*, product_categories(name_en, name_ar), product_images(path, sort_order), farms!inner(id, name_en, name_ar, emirate, status, offers_pickup, offers_delivery, address, latitude, longitude, open_time, close_time, open_days, regions(name_en, name_ar))",
     )
     .eq("id", id)
     .maybeSingle();
@@ -55,7 +58,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
   if (!p || p.deleted_at) notFound();
 
   const now = new Date().toISOString();
-  const [{ data: surplusRows }, session] = await Promise.all([
+  const [{ data: surplusRows }, session, { data: slotRows }] = await Promise.all([
     supabase
       .from("surplus_listings")
       .select("id, price_aed, quantity_remaining, available_until")
@@ -67,8 +70,11 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
       .order("price_aed")
       .limit(1),
     getSession(),
+    supabase.rpc("available_pickup_slots", { p_farm_id: p.farm_id, p_days: 7 }),
   ]);
   const surplus = surplusRows?.[0] ?? null;
+  const slots = ((slotRows ?? []) as Slot[]).slice(0, 80);
+  const pin = p.farms.latitude !== null && p.farms.longitude !== null ? { lat: Number(p.farms.latitude), lng: Number(p.farms.longitude) } : null;
 
   let saved = false;
   let ownFarm = false;
@@ -171,6 +177,7 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <Notice>{t.product.ownFarm}</Notice>
           ) : (
             <ReserveForm
+              slots={slots}
               guest={!session}
               productId={p.id}
               farmId={p.farm_id}
@@ -183,6 +190,30 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
               defaultPhone={session?.profile.phone ?? ""}
             />
           )}
+        </section>
+
+        <section className="mt-6 grid gap-3 rounded-[16px] border border-line p-5 text-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg">{t.pickup.collectFrom}: {pick(lang, p.farms.name_en, p.farms.name_ar)}</h2>
+            <span className="flex gap-1.5">
+              {p.farms.offers_pickup ? <Badge tone="green">{t.pickup.badgePickup}</Badge> : null}
+              {p.farms.offers_delivery ? <Badge tone="terra">{t.pickup.badgeDelivery}</Badge> : null}
+            </span>
+          </div>
+          <p>
+            <span className="font-semibold">{t.pickup.hours}:</span> <span className="tabular-nums">{hoursText(p.farms, t, lang)}</span>
+          </p>
+          {p.farms.address ? <p className="text-muted">{p.farms.address}</p> : null}
+          {pin ? (
+            <>
+              <FarmMapLazy
+                farms={[{ id: p.farms.id, name: pick(lang, p.farms.name_en, p.farms.name_ar), place: t.emirates[p.farms.emirate], lat: pin.lat, lng: pin.lng, listings: hoursText(p.farms, t, lang) }]}
+                openLabel={t.farm.open}
+                className="relative z-0 h-52 w-full rounded-[12px] border border-line"
+              />
+              <a href={mapLink(pin.lat, pin.lng)} target="_blank" rel="noreferrer" className="w-fit font-semibold underline underline-offset-4">{t.pickup.openMap}</a>
+            </>
+          ) : null}
         </section>
       </div>
     </div>

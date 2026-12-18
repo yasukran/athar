@@ -31,7 +31,7 @@ Small farms in Al Dhafra and across the UAE grow good produce but sell most of i
 
 | For | What they get |
 | --- | --- |
-| **Customers** | Browse and search local produce, see live prices and stock, order with or without an account, collect or get delivery, follow farms, and volunteer at harvest time |
+| **Customers** | Plan a visit to Al Dhafra around farm stops and booked pickup slots, browse and search local produce, see live prices and stock, order with or without an account, collect or get delivery, follow farms, and volunteer at harvest time |
 | **Restaurants and shops** | Post a bulk request and let farms reply with offers |
 | **Farm owners** | Check a fair price before listing (market reference, season, supply and demand), rent or lend equipment on the Resource Exchange, ask the farm assistant, list products in a minute, manage orders and stock, declare surplus at a lower price, see sales, demand trends, season reminders and a live weather forecast, and add workers and delivery drivers with their own access |
 | **Government officials** | Verify farms before they go public, and see supply, orders and surplus by emirate, region and category, with CSV export |
@@ -59,6 +59,10 @@ Everything works in Arabic (right to left) and English, in light and dark themes
 ## Try it
 
 Open the [live demo](https://athar-uae.vercel.app). You can order as a guest straight away. Three demo accounts (customer, farm owner, government official) exist for judges and testers; ask the team for the sign-in details.
+
+## Tested with real people
+
+A produce seller at Al Majaz farmers market tested the seller side, and a technology and operations professional in Dubai tested ordering as a guest. Their feedback led to five changes that are now built: required pickup slots, farm opening hours, a map pin before checkout, pickup and delivery badges, and quick-add weight buttons. The site was also shared with about 40 potential customers. Full record: [docs/COMMUNITY_VALIDATION.md](docs/COMMUNITY_VALIDATION.md).
 
 ## What is real and what is simulated
 
