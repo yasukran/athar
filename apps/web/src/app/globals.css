@@ -143,6 +143,15 @@ html[lang="ar"] h2 {
   font-family: inherit;
   background: var(--surface-2);
 }
+/* Dark theme: recolour the standard map tiles instead of loading a second tile provider. */
+:root[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
+  }
+}
 .farm-pin {
   width: 18px;
   height: 18px;
