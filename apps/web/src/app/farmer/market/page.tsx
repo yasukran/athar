@@ -212,7 +212,7 @@ export default async function MarketPage({ searchParams }: { searchParams: Promi
                       {Number(x.s.bulk_qty) > 0 ? <> · {t.mi.bulkQty}: <b>{num(lang, Number(x.s.bulk_qty))}</b></> : null} {t.units[x.p.unit]}
                     </p>
                     <p className="mt-1 text-xs text-muted">
-                      {x.change === null ? (Number(x.s.ordered_qty_30d) > 0 ? t.mi.newDemand : t.mi.steady) : x.change >= 10 ? fill(t.mi.up, { n: num(lang, x.change, 0) }) : x.change <= -10 ? fill(t.mi.down, { n: num(lang, -x.change, 0) }) : t.mi.steady}
+                      {x.change === null ? (Number(x.s.ordered_qty_30d) > 0 ? t.mi.newDemand : t.mi.steady) : x.change >= 10 ? fill(t.mi.up, { n: x.change > 300 ? `${num(lang, 300, 0)}+` : num(lang, x.change, 0) }) : x.change <= -10 ? fill(t.mi.down, { n: num(lang, -x.change, 0) }) : t.mi.steady}
                       . {t.mi.quadHelp[x.key]}
                     </p>
                   </li>
