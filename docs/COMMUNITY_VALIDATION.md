@@ -65,3 +65,7 @@ The link was also sent to about 40 potential customers so they could try the fea
 ## Privacy
 
 Testers are described by role and location only. No names or contact details are published.
+
+## Change after testing: account checkout
+
+The customer tester ordered on the earlier build, which allowed guest orders. For the final version the team chose to require an account at checkout, so that buyers and farms can both follow an order, its pickup slot or its delivery. Browsing farms and produce still needs no account.

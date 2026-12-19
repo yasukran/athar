@@ -1,77 +1,67 @@
-<p align="center">
-  <img src="docs/screenshots/logo.png" alt="Athar logo: a date palm on sand dunes" width="220">
-</p>
+# Athar · أثر
 
-<h1 align="center">Athar (أثر)</h1>
+**Connecting Al Dhafra's farms to its community.** A live Arabic and English platform where farms sell produce and surplus directly, share equipment, price fairly, and welcome visitors, with a dashboard for officials.
 
-<p align="center">
-  <b>UAE farms sell directly to the community.</b><br>
-  A farm-to-community marketplace that starts in Al Dhafra and reaches all seven emirates.
-</p>
+Tatweer Hackathon 2026 · Edition 2 · Track 2: Community · Team Athar (Hamid Abbas, Ahmed Kamran, Izaan Ali)
 
-<p align="center">
-  <a href="https://athar-uae.vercel.app"><b>Live demo: athar-uae.vercel.app</b></a>
-  &nbsp;|&nbsp;
-  <a href="https://athar-uae.vercel.app/demo">Demo video (2 min)</a>
-  &nbsp;|&nbsp;
-  <a href="docs/STATUS.md">What is built and tested</a>
-</p>
+## Watch this first
 
-![Athar home page with live farm prices](docs/screenshots/home.jpg)
+[![Athar walkthrough video](docs/media/video-poster.jpg)](https://athar-uae.vercel.app/demo)
 
-Team Athar, Tatweer Edition 2, Track 2: Community. Hamid Abbas (leader), Ahmed Kamran, Izaan Ali.
+**[Watch the walkthrough video (2:45)](https://athar-uae.vercel.app/demo)** · this is the main proof of the working MVP. Every screen in it is the real site.
 
-> Athar is a pilot built by a student team. It is not a government service and has no official partnership with any government entity. UAE Pass, TAMM and ADAFSA integrations are planned, not built. Farms, products and orders marked "Demo" are sample data.
+| | |
+| --- | --- |
+| Live site | https://athar-uae.vercel.app |
+| Video and feature notes | https://athar-uae.vercel.app/demo |
+| Notes for judges | [JUDGES.md](JUDGES.md) |
+| Tester feedback | [docs/COMMUNITY_VALIDATION.md](docs/COMMUNITY_VALIDATION.md) |
+| Video file in this repo | [apps/web/public/athar-demo.mp4](apps/web/public/athar-demo.mp4) |
+
+Demo accounts (password `Password`, sample data only): `customer@athar-demo.ae`, `farmer@athar-demo.ae`, `official@athar-demo.ae`.
+
+## Supported by Al Naboodah Group
+
+<img src="apps/web/public/partners/al-naboodah.png" alt="Al Naboodah" height="90">
+
+Al Naboodah Group, a UAE family business group whose activities include agriculture, has signed a letter of support for the Athar student initiative. The signed letter is added to this repository as [docs/letter-of-support.pdf](docs/letter-of-support.pdf). The letter is an expression of support; it is not a commercial contract.
 
 ## The problem
 
-Small farms in Al Dhafra and across the UAE grow good produce but sell most of it through wholesalers, far from the people who live next to them. Customers cannot see what is available nearby, restaurants cannot easily buy local in bulk, and a harvest that does not sell in time is wasted. Officials have no simple view of local supply and surplus.
+Farmers in Al Dhafra and Liwa grow more than they can easily sell. Most depend on a few traders, so good produce is sold cheaply or left unsold when a harvest peaks. Equipment and storage are hard to find, fair prices are hard to judge, and visitors mostly come for the big festivals.
 
 ## What Athar does
 
-| For | What they get |
-| --- | --- |
-| **Customers** | Plan a visit to Al Dhafra around farm stops and booked pickup slots, browse and search local produce, see live prices and stock, order with or without an account, collect or get delivery, follow farms, and volunteer at harvest time |
-| **Restaurants and shops** | Post a bulk request and let farms reply with offers |
-| **Farm owners** | Check a fair price before listing (market reference, season, supply and demand), rent or lend equipment on the Resource Exchange, ask the farm assistant, list products in a minute, manage orders and stock, declare surplus at a lower price, see sales, demand trends, season reminders and a live weather forecast, and add workers and delivery drivers with their own access |
-| **Government officials** | Verify farms before they go public, and see supply, orders and surplus by emirate, region and category, with CSV export |
+| | Feature | What you can do |
+| --- | --- | --- |
+| ![](docs/media/marketplace.jpg) | **Marketplace** | Browse verified farms, search and filter produce, see live prices and stock, find surplus at a discount. |
+| ![](docs/media/order.jpg) | **Ordering** | Sign in, then pick a collection slot inside the farm's opening hours, or delivery to any emirate. Stock is reserved in one database transaction. |
+| ![](docs/media/checkout.jpg) | **Card checkout (demo)** | A simulated checkout with a locked test card. No payment provider is connected and no money moves. |
+| ![](docs/media/farmer.jpg) | **Farmer portal** | Sales overview, quick-add stock, orders, surplus, opening hours, and separate access for workers and drivers. |
+| ![](docs/media/resources.jpg) | **Resource Exchange** | Farms list and request machinery, irrigation equipment, storage and transport. |
+| ![](docs/media/market-intelligence.jpg) | **Market Intelligence** | Price comparison, supply and demand, and a fair-price advisor. Simulated prices are labelled and kept apart from real farmer reports. |
+| ![](docs/media/assistant.jpg) | **Farming assistant** | Rule-based, English and Arabic. Turns a sentence into a draft listing and answers questions on prices, weather and seasons. |
+| ![](docs/media/plan-a-visit.jpg) | **Plan a visit** | Farms plus Al Dhafra attractions, an itinerary with estimated distances, booked pickups built in, and the route opened in Google Maps. |
+| ![](docs/media/government.jpg) | **Government dashboard** | Prototype view for officials: farm verification, supply by region, orders and surplus monitoring. |
 
-Everything works in Arabic (right to left) and English, in light and dark themes.
-
-## Screens
-
-| Marketplace | Farms on the map |
-| --- | --- |
-| ![Marketplace](docs/screenshots/marketplace.jpg) | ![Farm map](docs/screenshots/farm-map.jpg) |
-
-| Farm owner overview | Farm owner insights |
-| --- | --- |
-| ![Farmer overview](docs/screenshots/farmer-overview.jpg) | ![Farmer insights](docs/screenshots/farmer-insights.jpg) |
-
-| Orders for the farm | Government dashboard |
-| --- | --- |
-| ![Farm orders](docs/screenshots/farmer-orders.jpg) | ![Government dashboard](docs/screenshots/gov-dashboard.jpg) |
-
-| Demo checkout |
-| --- |
-| ![Demo checkout](docs/screenshots/checkout.jpg) |
-
-## Try it
-
-Open the [live demo](https://athar-uae.vercel.app). You can order as a guest straight away. Three demo accounts (customer, farm owner, government official) exist for judges and testers; ask the team for the sign-in details.
+Also in the site: bulk orders for restaurants, a demand board, volunteering, notifications, light and dark themes, and a full right-to-left Arabic layout.
 
 ## Tested with real people
 
-A produce seller at Al Majaz farmers market tested the seller side, and a technology and operations professional in Dubai tested ordering as a guest. Their feedback led to five changes that are now built: required pickup slots, farm opening hours, a map pin before checkout, pickup and delivery badges, and quick-add weight buttons. The site was also shared with about 40 potential customers. Full record: [docs/COMMUNITY_VALIDATION.md](docs/COMMUNITY_VALIDATION.md).
+Two people tested the pilot: a fresh produce seller at Al Majaz farmers market and a technology and operations professional in Dubai. Their feedback led to quick-add weights, required pickup slots, location pins and opening hours before checkout. The site was also shared with about 40 potential customers (outreach, not completed tests). Details: [docs/COMMUNITY_VALIDATION.md](docs/COMMUNITY_VALIDATION.md).
 
 ## What is real and what is simulated
 
-- **Real:** accounts and roles, farm verification, listings, stock that cannot be oversold (tested with 20 simultaneous orders), orders and status changes, surplus, bulk requests, volunteering, notifications, the government figures (computed from live rows), the weather forecast (Open-Meteo).
-- **Simulated:** online payment. The checkout is a labelled demo: it asks for no card details, calls no payment provider and moves no money. Paying the farm on collection is the real path.
-- **Sample data:** the farms, products and order history are fictional and marked "Demo". Photos are from Wikimedia Commons and credited on the site's credits page.
-- **Simulated market prices:** the reference prices in Market Intelligence are a labelled demonstration dataset, not real UAE market prices. The fair-price engine itself is real and tested. See `docs/MARKET_INTELLIGENCE.md`.
-- **Rule-based by default:** the farmer insights and the farm assistant work from fixed rules over real platform data. AI wording for the assistant is optional and needs an API key that the project does not have yet.
-- **Planned, not built:** UAE Pass sign-in (see `docs/UAE_PASS.md`), TAMM and ADAFSA links, a mobile app, real payments.
+| Real and working | Sample or simulated, and labelled so |
+| --- | --- |
+| Accounts and the three roles, with row-level security | Farms marked **Demo** and their products and orders |
+| Listings, stock, reservations, pickup slots, delivery details | Market prices (simulated until farmers report real ones) |
+| Resource Exchange requests and approvals | Card checkout: a locked test card, no provider, no money |
+| Trip planner, saved trips, Google Maps route links | Trip distances: straight-line estimates, not road routing |
+| Government dashboard figures (computed from the database) | The dashboard is a prototype, not connected to any government system |
+| Arabic and English, light and dark themes | Visitor counts and events: shown as "not available" |
+
+The assistant is rule-based, not a language model. UAE Pass, TAMM and ADAFSA integrations are planned, not built. Attractions in the trip planner are public places with approximate positions; they are not partners.
 
 ## What is in this repository
 
@@ -170,7 +160,7 @@ Without the first two variables the site still builds and runs, and says "Backen
 
 ## Deploy the website (Vercel)
 
-Not done yet: it needs your Vercel and Supabase accounts.
+Live at https://athar-uae.vercel.app (Vercel project root `apps/web`, region Mumbai). To deploy your own copy:
 
 1. In Vercel, import the GitHub repository.
 2. Set **Root Directory** to `apps/web`. Framework preset: Next.js. Build and install commands: defaults.
