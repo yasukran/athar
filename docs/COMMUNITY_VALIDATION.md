@@ -72,4 +72,14 @@ The customer tester ordered on the earlier build, which allowed guest orders. Fo
 
 ## Third tester: industry side
 
-The Group Head of Procurement and Supply Chain at Al Naboodah Group also tested the platform and signed the letter of support ([letter-of-support.pdf](letter-of-support.pdf)). In the letter he adds that the application can be extended to Al Naboodah Group's divisional farms in Al Ain. No further feedback from him is recorded here.
+The Group Head of Procurement and Supply Chain at Al Naboodah Group tested the platform and signed the letter of support ([letter-of-support.pdf](letter-of-support.pdf)). His handwritten notes from the session:
+
+<img src="media/tester-notes-al-naboodah.jpg" alt="Handwritten tester notes" width="320">
+
+- "UI is interactive and easy to understand"
+- "Massive market gap"
+- "Now focus on real data, and focus on understanding logistics of it"
+
+In the letter he adds that the application can be extended to Al Naboodah Group's divisional farms in Al Ain.
+
+**What we take from it:** the next step is real data (real farms and real price reports instead of sample data) and a clear delivery and logistics plan. Both are listed as next steps, not built.

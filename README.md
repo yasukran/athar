@@ -48,7 +48,7 @@ Also in the site: bulk orders for restaurants, a demand board, volunteering, not
 
 ## Tested with real people
 
-Three people tested the pilot: a fresh produce seller at Al Majaz farmers market, a technology and operations professional in Dubai, and the Group Head of Procurement and Supply Chain at Al Naboodah Group, who also signed the letter of support. Feedback from the seller and the customer led to quick-add weights, required pickup slots, location pins and opening hours before checkout. The site was also shared with about 40 potential customers (outreach, not completed tests). Details: [docs/COMMUNITY_VALIDATION.md](docs/COMMUNITY_VALIDATION.md).
+Three people tested the pilot: a fresh produce seller at Al Majaz farmers market, a technology and operations professional in Dubai, and the Group Head of Procurement and Supply Chain at Al Naboodah Group, who also signed the letter of support and noted that the "UI is interactive and easy to understand", that there is a "massive market gap", and that the team should now focus on real data and logistics. Feedback from the seller and the customer led to quick-add weights, required pickup slots, location pins and opening hours before checkout. The site was also shared with about 40 potential customers (outreach, not completed tests). Details: [docs/COMMUNITY_VALIDATION.md](docs/COMMUNITY_VALIDATION.md).
 
 ## What is real and what is simulated
 
