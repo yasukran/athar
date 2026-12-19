@@ -225,6 +225,30 @@ export default async function HomePage() {
           )
         : null}
 
+      <section className="mt-16 overflow-hidden rounded-[28px] bg-[#0b2a1c] p-7 text-white sm:p-10">
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:items-center">
+          <div>
+            <p className="text-sm font-semibold text-[#9fd8b4]">{lang === "ar" ? "مساعد أثر" : "Athar Assistant"}</p>
+            <h2 className="mt-2 text-3xl sm:text-4xl">{lang === "ar" ? "قل ما لديك، والمساعد يتولى الباقي." : "Say what you have. The assistant does the rest."}</h2>
+            <p className="mt-3 max-w-prose text-white/80">{lang === "ar" ? "لا حاجة لخبرة تقنية. يكتب المزارع جملة واحدة بالعربية أو الإنجليزية، فيجهّز المساعد الإعلان ويقترح سعراً عادلاً ويجيب عن أسئلة الطقس والمواسم. على المزارع فقط أن يراجع ويؤكد." : "No technical skill needed. A farmer types one sentence, in Arabic or English, and the assistant prepares the listing, suggests a fair price and answers questions about weather and seasons. All the farmer does is check and confirm."}</p>
+            <ol className="mt-5 grid gap-2 text-sm">
+              {(lang === "ar" ? ["اكتب: عندي ٤٠ كيلو خيار بسعر ٣ دراهم", "المساعد يجهّز الإعلان والسعر", "راجع، ثم انشر بضغطة واحدة"] : ["Type: I have 40 kg of cucumbers at 3 dirhams", "The assistant drafts the listing and the price", "Check it, then publish with one tap"]).map((x, i) => (
+                <li key={x} className="flex items-center gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#9fd8b4] text-sm font-bold text-[#0b2a1c]">{i + 1}</span>{x}</li>
+              ))}
+            </ol>
+            <p className="mt-6"><Link href="/farmer/assistant" className="inline-block rounded-full bg-white px-5 py-3 font-bold text-[#0b2a1c] hover:opacity-90">{lang === "ar" ? "جرّب المساعد" : "Try the assistant"}</Link></p>
+          </div>
+          <div className="grid gap-3 rounded-[20px] bg-white/10 p-5 text-sm" aria-hidden="true">
+            <p className="ms-auto max-w-[85%] rounded-[16px] bg-[#9fd8b4] px-4 py-3 font-medium text-[#0b2a1c]">{lang === "ar" ? "عندي ٤٠ كيلو خيار طازج بسعر ٣ دراهم للكيلو" : "I have 40 kg of fresh cucumbers at 3 dirhams per kg"}</p>
+            <div className="max-w-[90%] rounded-[16px] bg-white px-4 py-3 text-[#0b2a1c]">
+              <p className="font-semibold">{lang === "ar" ? "جهّزت لك الإعلان:" : "I have prepared your listing:"}</p>
+              <p className="mt-1">{lang === "ar" ? "خيار · ٤٠ كجم · ٣ دراهم للكيلو" : "Cucumbers · 40 kg · 3 AED per kg"}</p>
+              <p className="mt-2 inline-block rounded-full bg-[#0b2a1c] px-3 py-1 text-xs font-bold text-white">{lang === "ar" ? "راجع وانشر" : "Check and publish"}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="mt-16 grid gap-5 md:grid-cols-2">
         {banners.map((b) => (
           <Link key={b.href} href={b.href} className="group relative isolate grid min-h-64 content-end overflow-hidden rounded-[24px] bg-[#0b2a1c] p-7 text-white">

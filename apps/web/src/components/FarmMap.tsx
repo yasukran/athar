@@ -46,18 +46,17 @@ export default function FarmMap({
   onPick?: (id: string) => void;
   className?: string;
 }) {
-  // One free tile source for both themes. Dark mode recolours the same tiles in CSS
-  // (see globals.css), so the map never depends on a provider that needs an API key.
+  // A plain grey base map with no disputed-border clutter. Dark mode recolours the same tiles in CSS.
   const tiles = {
-    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    url: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    attribution: "Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
   };
   // Start on Al Dhafra, the pilot region, wide enough to show the rest of the UAE.
   return (
     <MapContainer center={[24.0, 54.2]} zoom={7} scrollWheelZoom={false} className={className ?? `${tall ? "h-[30rem]" : "h-64"} relative z-0 w-full border border-line`}>
       <FitToFarms farms={farms} />
       <FlyTo farm={focusId ? farms.find((f) => f.id === focusId) : undefined} />
-      <TileLayer key={tiles.url} url={tiles.url} attribution={tiles.attribution} />
+      <TileLayer key={tiles.url} url={tiles.url} attribution={tiles.attribution} maxZoom={16} />
       {farms.map((f) => (
         <Marker
           key={f.id}

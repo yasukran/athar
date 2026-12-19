@@ -1,12 +1,16 @@
 // Generated from the photo download log. Every photograph in public/images is listed here.
 // All are from Wikimedia Commons under the licence shown; they were cropped and resized.
 export const PHOTO_CREDITS: { file: string; usedAs: string[]; title: string; artist: string; licence: string; source: string }[] = [
+  { file: "hero.jpg", usedAs: ["hero.jpg"], title: "Palm Grove in Abu Dhabi.jpg", artist: "Slywire", licence: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Palm_Grove_in_Abu_Dhabi.jpg" },
+  { file: "resources/machinery.jpg", usedAs: ["resources/machinery.jpg"], title: "135 MASSEY FERGUSON.jpg", artist: "Stamatios Stamatellos", licence: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:135_MASSEY_FERGUSON.jpg" },
+  { file: "resources/irrigation.jpg", usedAs: ["resources/irrigation.jpg"], title: "Center-pivot irrigation system - 1.jpg", artist: "Killarnee", licence: "CC BY-SA 4.0", source: "https://commons.wikimedia.org/wiki/File:Center-pivot_irrigation_system_-_1.jpg" },
+  { file: "resources/tools.jpg", usedAs: ["resources/tools.jpg"], title: "Circular irrigation sprinklers 01.jpg", artist: "Wikideas1", licence: "CC0", source: "https://commons.wikimedia.org/wiki/File:Circular_irrigation_sprinklers_01.jpg" },
+  { file: "resources/transport.jpg", usedAs: ["resources/transport.jpg", "resources/storage.jpg"], title: "Schmitz Cool & Fresh.jpg", artist: "Midnight Runner", licence: "CC BY-SA 3.0", source: "https://commons.wikimedia.org/wiki/File:Schmitz_Cool_%26_Fresh.jpg" },
   {
     "file": "products/khalas-dates.jpg",
     "usedAs": [
       "products/khalas-dates.jpg",
-      "farms/date_palm.jpg",
-      "hero.jpg"
+      "farms/date_palm.jpg"
     ],
     "title": "Hili Oasis.jpg",
     "artist": "Slywire",

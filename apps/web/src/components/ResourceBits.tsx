@@ -25,13 +25,16 @@ const GLYPH: Record<string, string> = {
   other: "M12 4v16M4 12h16",
 };
 
+/** A stock photo per category, shown until the owner uploads their own. */
+const STOCK: Record<string, string> = { machinery: "machinery", irrigation: "irrigation", transport: "transport", storage: "transport", tools: "tools" };
+
 export function ResourceTile({ r, className = "" }: { r: Pick<Resource, "category" | "image_path">; className?: string }) {
   return (
     <span className={`relative grid place-items-center overflow-hidden bg-olive-soft text-primary ${className}`}>
       <svg viewBox="0 0 24 24" className="h-12 w-12 opacity-70" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={GLYPH[r.category] ?? GLYPH.other} />
       </svg>
-      {r.image_path ? <SlotPhoto src={storageUrl("farm-images", r.image_path) ?? ""} className="zoom" /> : null}
+      {r.image_path ? <SlotPhoto src={storageUrl("farm-images", r.image_path) ?? ""} className="zoom" /> : STOCK[r.category] ? <SlotPhoto src={`/images/resources/${STOCK[r.category]}.jpg`} className="zoom" /> : null}
     </span>
   );
 }
