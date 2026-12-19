@@ -1,6 +1,6 @@
 # Community validation
 
-Two people tested Athar before the final submission, one from each side of the marketplace. We also shared the site with about 40 more potential customers. This page records what the two testers did and said, and what we changed because of it.
+Three people tested Athar before the final submission: a seller, a customer, and an industry reviewer (see the last section). We also shared the site with about 40 more potential customers. This page records what the seller and the customer did and said, and what we changed because of it.
 
 ## At a glance
 
@@ -69,3 +69,7 @@ Testers are described by role and location only. No names or contact details are
 ## Change after testing: account checkout
 
 The customer tester ordered on the earlier build, which allowed guest orders. For the final version the team chose to require an account at checkout, so that buyers and farms can both follow an order, its pickup slot or its delivery. Browsing farms and produce still needs no account.
+
+## Third tester: industry side
+
+The Group Head of Procurement and Supply Chain at Al Naboodah Group also tested the platform and signed the letter of support ([letter-of-support.pdf](letter-of-support.pdf)). In the letter he adds that the application can be extended to Al Naboodah Group's divisional farms in Al Ain. No further feedback from him is recorded here.

@@ -109,5 +109,5 @@ flowchart LR
 
 ## People
 
-- **Testing:** two testers and about 40 outreach contacts → [docs/COMMUNITY_VALIDATION.md](docs/COMMUNITY_VALIDATION.md)
+- **Testing:** three testers and about 40 outreach contacts → [docs/COMMUNITY_VALIDATION.md](docs/COMMUNITY_VALIDATION.md)
 - **Support:** Al Naboodah Group signed a letter of support → [docs/letter-of-support.pdf](docs/letter-of-support.pdf)
