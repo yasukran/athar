@@ -8,7 +8,7 @@ Tatweer Hackathon 2026 · Edition 2 · Track 2: Community · Team Athar (Hamid A
 
 [![Athar walkthrough video](docs/media/video-poster.jpg)](https://athar-uae.vercel.app/demo)
 
-**[Watch the walkthrough video (2:45)](https://athar-uae.vercel.app/demo)** · this is the main proof of the working MVP. Every screen in it is the real site.
+**[Watch the walkthrough video (2:46)](https://athar-uae.vercel.app/demo)** · this is the main proof of the working MVP. Every screen in it is the real site.
 
 | | |
 | --- | --- |
@@ -40,7 +40,7 @@ Farmers in Al Dhafra and Liwa grow more than they can easily sell. Most depend o
 | ![](docs/media/farmer.jpg) | **Farmer portal** | Sales overview, quick-add stock, orders, surplus, opening hours, and separate access for workers and drivers. |
 | ![](docs/media/resources.jpg) | **Resource Exchange** | Farms list and request machinery, irrigation equipment, storage and transport. |
 | ![](docs/media/market-intelligence.jpg) | **Market Intelligence** | Price comparison, supply and demand, and a fair-price advisor. Simulated prices are labelled and kept apart from real farmer reports. |
-| ![](docs/media/assistant.jpg) | **Farming assistant** | Rule-based, English and Arabic. Turns a sentence into a draft listing and answers questions on prices, weather and seasons. |
+| ![](docs/media/assistant-home.jpg) | **Athar Assistant** | No technical skill needed. A farmer writes one sentence, in Arabic or English, and the assistant prepares the listing, checks the price and answers questions on weather and seasons. The farmer only checks and confirms. |
 | ![](docs/media/plan-a-visit.jpg) | **Plan a visit** | Farms plus Al Dhafra attractions, an itinerary with estimated distances, booked pickups built in, and the route opened in Google Maps. |
 | ![](docs/media/government.jpg) | **Government dashboard** | Prototype view for officials: farm verification, supply by region, orders and surplus monitoring. |
 
@@ -57,11 +57,11 @@ Two people tested the pilot: a fresh produce seller at Al Majaz farmers market a
 | Accounts and the three roles, with row-level security | Farms marked **Demo** and their products and orders |
 | Listings, stock, reservations, pickup slots, delivery details | Market prices (simulated until farmers report real ones) |
 | Resource Exchange requests and approvals | Card checkout: a locked test card, no provider, no money |
-| Trip planner, saved trips, Google Maps route links | Trip distances: straight-line estimates, not road routing |
+| Trip planner, saved trips, Google Maps route links | Trip distances: approximate, not road routing |
 | Government dashboard figures (computed from the database) | The dashboard is a prototype, not connected to any government system |
 | Arabic and English, light and dark themes | Visitor counts and events: shown as "not available" |
 
-The assistant is rule-based, not a language model. UAE Pass, TAMM and ADAFSA integrations are planned, not built. Attractions in the trip planner are public places with approximate positions; they are not partners.
+The assistant runs on language rules inside the app, not on an external AI model. UAE Pass, TAMM and ADAFSA integrations are planned, not built. Attractions in the trip planner are public places with approximate positions; they are not partners.
 
 ## What is in this repository
 

@@ -11,7 +11,7 @@ const FEATURES: [string, string][] = [
   ["Farmer portal", "Add products with quick-add weights, manage stock, accept orders, mark surplus, set opening hours, and add workers and drivers with their own access."],
   ["Resource Exchange", "Farms list and request machinery, irrigation equipment, storage and transport."],
   ["Market Intelligence", "Price comparison, supply and demand, and a fair-price advisor. Simulated prices are labelled; real farmer-reported prices are kept separate."],
-  ["Farming assistant", "A rule-based assistant in English and Arabic that turns a sentence into a draft listing and answers questions on prices, weather and seasons."],
+  ["Athar Assistant", "No technical skill needed. A farmer writes one sentence in Arabic or English and the assistant prepares the listing, checks the price and answers questions on weather and seasons. The farmer only checks and confirms."],
   ["Plan a visit", "A trip planner with farms and Al Dhafra attractions, an itinerary with estimated distances, booked pickups built in, and the route opened in Google Maps."],
   ["Government dashboard", "A prototype view for officials: farm verification, supply by region, orders and surplus monitoring. It is not connected to any government system."],
 ];
