@@ -27,16 +27,26 @@ export default async function CheckoutPage({ params }: { params: Promise<{ refer
       <div className="grid gap-6 md:grid-cols-[1fr_18rem]">
         <form action={payDemo} className="card grid gap-5 p-6">
           <input type="hidden" name="reference" value={o.reference} />
-          <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-semibold">{t.checkout.method}</legend>
-            {[t.checkout.demoCard, t.checkout.demoWallet].map((label, i) => (
-              <label key={label} className="flex cursor-pointer items-center gap-3 rounded-[12px] border border-line px-4 py-3 has-[:checked]:border-primary has-[:checked]:bg-olive-soft">
-                <input type="radio" name="method" defaultChecked={i === 0} />
-                <span className="grid h-8 w-12 place-items-center rounded-md bg-ink text-[0.6rem] font-bold tracking-wide text-bg">DEMO</span>
-                <span className="font-semibold">{label}</span>
+          <div className="grid gap-4">
+            <p className="text-sm font-semibold">{lang === "ar" ? "الدفع بالبطاقة (تجريبي)" : "Card payment (demo)"}</p>
+            <div className="relative grid gap-6 overflow-hidden rounded-[18px] bg-ink p-5 text-bg shadow-lg">
+              <span className="flex items-center justify-between text-xs font-bold tracking-wide"><span>ATHAR PAY</span><span className="rounded bg-terra px-2 py-0.5 text-white">TEST CARD</span></span>
+              <span className="font-mono text-xl tracking-[0.18em] sm:text-2xl" dir="ltr">4242 4242 4242 4242</span>
+              <span className="flex justify-between text-xs" dir="ltr"><span>DEMO CUSTOMER</span><span>12 / 30</span></span>
+            </div>
+            <label className="grid gap-1 text-sm font-semibold">{lang === "ar" ? "رقم البطاقة" : "Card number"}
+              <input readOnly value="4242 4242 4242 4242" dir="ltr" className="field-input cursor-not-allowed bg-surface-2 font-mono" aria-describedby="demo-card-note" />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="grid gap-1 text-sm font-semibold">{lang === "ar" ? "تاريخ الانتهاء" : "Expiry"}
+                <input readOnly value="12 / 30" dir="ltr" className="field-input cursor-not-allowed bg-surface-2 font-mono" />
               </label>
-            ))}
-          </fieldset>
+              <label className="grid gap-1 text-sm font-semibold">CVC
+                <input readOnly value="123" dir="ltr" className="field-input cursor-not-allowed bg-surface-2 font-mono" />
+              </label>
+            </div>
+            <p id="demo-card-note" className="text-xs text-muted">{lang === "ar" ? "هذه بطاقة اختبار ثابتة. الحقول مقفلة ولا يمكن إدخال بطاقة حقيقية، ولا يتم خصم أي مبلغ." : "This is a fixed test card. The fields are locked, a real card cannot be entered, and no money is taken."}</p>
+          </div>
           <button type="submit" className="rounded-[12px] bg-primary px-5 py-3.5 text-lg font-bold text-primary-ink hover:opacity-90 active:scale-[0.99]">
             {fill(t.checkout.pay, { amount })}
           </button>

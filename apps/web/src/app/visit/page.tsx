@@ -63,8 +63,24 @@ export default async function VisitPage({ searchParams }: { searchParams: Promis
       categories: [...new Set(mine.map((p) => p.category_id))],
     };
   });
+  // Well-known public places in Al Dhafra. Positions are approximate; they are not partners and are not bookable here.
+  const PLACES: [string, string, string, string, string, number, number][] = [
+    ["liwa-oasis", "Liwa Oasis", "واحة ليوا", "Liwa", "ليوا", 23.137, 53.777],
+    ["tal-moreeb", "Tal Moreeb dune", "تل مرعب", "Liwa", "ليوا", 22.975, 53.783],
+    ["madinat-zayed", "Madinat Zayed", "مدينة زايد", "Madinat Zayed", "مدينة زايد", 23.684, 53.705],
+    ["al-mirfa", "Al Mirfa beach", "شاطئ المرفأ", "Al Mirfa", "المرفأ", 24.097, 53.487],
+    ["sir-bani-yas", "Sir Bani Yas Island", "جزيرة صير بني ياس", "Al Dhannah", "الظنة", 24.33, 52.6],
+    ["jebel-dhanna", "Jebel Dhanna", "جبل الظنة", "Al Dhannah", "الظنة", 24.18, 52.61],
+  ];
+  for (const [id, en, ar, placeEn, placeAr, lat, lng] of PLACES) {
+    destinations.push({
+      id: `place-${id}`, name: lang === "ar" ? ar : en, place: [lang === "ar" ? placeAr : placeEn, t.emirates.AUH].join(sep), emirate: "AUH" as Emirate, pilot: true,
+      type: "attraction", typeLabel: lang === "ar" ? "معلم محلي" : "Local attraction", lat, lng, demo: false, pickup: false, delivery: false,
+      open: "06:00", close: "22:00", days: [0, 1, 2, 3, 4, 5, 6], hours: lang === "ar" ? "تحقق من الأوقات قبل الزيارة" : "Check times before you go", products: [], categories: [],
+    });
+  }
   const pickups: MyPickup[] = ((pickupRows.data ?? []) as { farm_id: string; pickup_at: string; reference: string }[]).map((p) => ({ farmId: p.farm_id, at: p.pickup_at, reference: p.reference }));
-  const initialStops = (q.stops ?? "").split(",").filter((s) => /^[0-9a-f-]{36}$/i.test(s)).slice(0, 12);
+  const initialStops = (q.stops ?? "").split(",").filter((s) => /^([0-9a-f-]{36}|place-[a-z-]{3,20})$/i.test(s)).slice(0, 12);
   const initialDate = q.date && /^\d{4}-\d{2}-\d{2}$/.test(q.date) && q.date >= today ? q.date : isoDay(1);
   const pilotOpen = destinations.filter((d) => d.pilot && !d.demo).length;
   const row = (label: string, value: string, source: string, off = false) => (

@@ -42,6 +42,13 @@ const drive = (a: Destination, b: Destination) => {
   const d = km(a, b) * ROAD;
   return { km: d, min: (d / SPEED) * 60 };
 };
+/** A Google Maps directions link through every stop, in order. Opens Google Maps; no key or account needed. */
+function gmaps(stops: { lat: number; lng: number }[]) {
+  const pt = (s: { lat: number; lng: number }) => `${s.lat},${s.lng}`;
+  if (stops.length === 1) return `https://www.google.com/maps/search/?api=1&query=${pt(stops[0])}`;
+  const mid = stops.slice(1, -1).map(pt).join("|");
+  return `https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=${pt(stops[0])}&destination=${pt(stops[stops.length - 1])}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ""}`;
+}
 /** Visits the nearest unvisited stop each time, starting from the first one. */
 function shorten(stops: Destination[]) {
   if (stops.length < 3) return stops;
@@ -184,7 +191,7 @@ export function TripPlanner({ destinations, pickups, categories, initialStops, i
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <button type="button" onClick={() => setFocus(d.id)} className="text-start font-bold hover:text-primary">{d.name}</button>
                     <span className="flex flex-wrap gap-1.5">
-                      <Badge tone={d.demo ? "neutral" : "green"}>{d.demo ? t.common.demo : t.resources.verified}</Badge>
+                      {d.type === "attraction" ? <Badge tone="terra">{d.typeLabel}</Badge> : <Badge tone={d.demo ? "neutral" : "green"}>{d.demo ? t.common.demo : t.resources.verified}</Badge>}
                       {d.pickup ? <Badge>{t.pickup.badgePickup}</Badge> : null}
                       {d.delivery ? <Badge tone="terra">{t.pickup.badgeDelivery}</Badge> : null}
                     </span>
@@ -194,7 +201,7 @@ export function TripPlanner({ destinations, pickups, categories, initialStops, i
                   {d.products.length > 0 ? <p className="text-sm"><span className="text-muted">{v.sells}:</span> {d.products.join(lang === "ar" ? "، " : ", ")}</p> : null}
                   <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={() => toggle(d.id)} className={btn(inTrip ? "outline" : "primary", "sm")}>{inTrip ? v.added : v.add}</button>
-                    <Link href={`/farms/${d.id}`} className={btn("outline", "sm")}>{v.reserve}</Link>
+                    {d.type === "attraction" ? <a href={`https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}`} target="_blank" rel="noreferrer" className={btn("outline", "sm")}>Google Maps</a> : <Link href={`/farms/${d.id}`} className={btn("outline", "sm")}>{v.reserve}</Link>}
                   </div>
                 </li>
               );
@@ -233,7 +240,7 @@ export function TripPlanner({ destinations, pickups, categories, initialStops, i
                         <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="underline underline-offset-2 disabled:opacity-40">{v.up}</button>
                         <button type="button" onClick={() => move(i, 1)} disabled={i === plan.length - 1} className="underline underline-offset-2 disabled:opacity-40">{v.down}</button>
                         {x.pickup ? null : <button type="button" onClick={() => toggle(x.s.id)} className="text-terra underline underline-offset-2">{v.remove}</button>}
-                        <Link href={`/farms/${x.s.id}`} className="underline underline-offset-2">{v.reserve}</Link>
+                        {x.s.type === "attraction" ? null : <Link href={`/farms/${x.s.id}`} className="underline underline-offset-2">{v.reserve}</Link>}
                       </p>
                     </li>
                   ))}
@@ -241,6 +248,7 @@ export function TripPlanner({ destinations, pickups, categories, initialStops, i
                 <p className="mt-4 font-semibold">{fill(v.total, { stops: num(lang, plan.length, 0), km: num(lang, totalKm, 0), hours: num(lang, (at - startMin) / 60, 1) })}</p>
                 <p className="mt-1 text-xs text-muted">{v.estimate}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
+                  <a href={gmaps(plan.map((x) => x.s))} target="_blank" rel="noreferrer" className={btn("primary", "sm")}>{lang === "ar" ? "افتح المسار في خرائط Google" : "Open route in Google Maps"}</a>
                   <button type="button" onClick={() => setIds(shorten(stops).map((s) => s.id))} className={btn("outline", "sm")}>{v.optimise}</button>
                   <button type="button" onClick={() => { try { localStorage.setItem(KEY, JSON.stringify({ ids: allIds, date })); setNote(v.saved); } catch { /* storage unavailable */ } }} className={btn("primary", "sm")}>{v.save}</button>
                   <button type="button" onClick={() => { void navigator.clipboard?.writeText(link()); setNote(v.copied); }} className={btn("outline", "sm")}>{v.copy}</button>

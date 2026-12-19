@@ -17,6 +17,10 @@ export async function createReservation(_: ActionState, formData: FormData): Pro
   const supabase = await db();
   if (!supabase) return { error: "not_configured" };
 
+  // Orders need an account, so the buyer and the farm can both follow the order and any delivery.
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) redirect(`/auth/login?next=${encodeURIComponent(`/products/${String(formData.get("product_id") ?? "")}`)}`);
+
   const productId = uuid.safeParse(formData.get("product_id"));
   const farmId = uuid.safeParse(formData.get("farm_id"));
   const surplusRaw = String(formData.get("surplus_listing_id") ?? "");
@@ -30,8 +34,10 @@ export async function createReservation(_: ActionState, formData: FormData): Pro
   const phone = normalisePhone(String(formData.get("phone") ?? ""));
   if (!phone) return { error: "invalid_phone" };
   const fulfilment = formData.get("fulfilment") === "delivery" ? "delivery" : "pickup";
-  const address = String(formData.get("address") ?? "").trim();
-  if (fulfilment === "delivery" && !address) return { error: "address_required" };
+  const street = String(formData.get("address") ?? "").trim();
+  if (fulfilment === "delivery" && !street) return { error: "address_required" };
+  const emirate = String(formData.get("delivery_emirate") ?? "").trim().slice(0, 40);
+  const address = emirate ? `${emirate}: ${street}` : street;
 
   // Collection needs one of the farm's free one-hour slots; the database checks hours and capacity again.
   let pickupAt: string | null = null;
@@ -58,7 +64,7 @@ export async function createReservation(_: ActionState, formData: FormData): Pro
   const ref = encodeURIComponent(created.reference);
   if (formData.get("payment") === "online") redirect(`/checkout/${ref}`);
   // Guests have no account page, so they get a page they can return to with the reference.
-  redirect(created.customer_id ? `/account/reservations?ok=${ref}` : `/order/${ref}?new=1`);
+  redirect(`/order/${ref}?new=1`);
 }
 
 /**

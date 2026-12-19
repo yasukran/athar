@@ -175,6 +175,15 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
             <Notice>{t.product.unavailable}</Notice>
           ) : ownFarm ? (
             <Notice>{t.product.ownFarm}</Notice>
+          ) : !session ? (
+            <div className="grid gap-3">
+              <p className="font-semibold">{lang === "ar" ? "سجّل الدخول أو أنشئ حساباً لإتمام الطلب" : "Sign in or create an account to order"}</p>
+              <p className="text-sm text-muted">{lang === "ar" ? "الحساب يتيح لك وللمزرعة متابعة الطلب والاستلام أو التوصيل." : "An account lets you and the farm follow the order, the pickup slot or the delivery."}</p>
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/auth/login?next=${encodeURIComponent(`/products/${p.id}`)}`} className={btn("primary")}>{t.nav.login}</Link>
+                <Link href="/auth/register" className={btn("outline")}>{t.nav.register}</Link>
+              </div>
+            </div>
           ) : (
             <ReserveForm
               slots={slots}

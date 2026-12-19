@@ -858,7 +858,7 @@ export const ar: Dict = {
     badgePickup: "استلام",
     badgeDelivery: "توصيل",
     collectFrom: "الاستلام من",
-    openMap: "افتح في الخرائط",
+    openMap: "افتح في خرائط Google",
     yourSlot: "وقت استلامك",
     addToTrip: "أضف هذا الاستلام إلى رحلة",
     capacity: "عدد الطلبات في كل ساعة استلام",

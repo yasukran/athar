@@ -120,9 +120,18 @@ export function ReserveForm(p: Props) {
           )}
         </fieldset>
       ) : (
-        <Field label={t.product.address} htmlFor="address">
-          <input id="address" name="address" required maxLength={300} className="field-input" autoComplete="street-address" />
-        </Field>
+        <div className="grid gap-3">
+          <p className="rounded-[10px] bg-olive-soft px-3 py-2 text-sm font-semibold">{lang === "ar" ? "التوصيل متاح إلى جميع إمارات الدولة" : "Delivery is available to every emirate in the UAE"}</p>
+          <Field label={lang === "ar" ? "الإمارة" : "Emirate"} htmlFor="delivery_emirate">
+            <select id="delivery_emirate" name="delivery_emirate" required className="field-input" defaultValue="">
+              <option value="" disabled>{lang === "ar" ? "اختر الإمارة" : "Choose an emirate"}</option>
+              {(Object.keys(t.emirates) as (keyof typeof t.emirates)[]).map((e) => <option key={e} value={t.emirates[e]}>{t.emirates[e]}</option>)}
+            </select>
+          </Field>
+          <Field label={t.product.address} htmlFor="address">
+            <input id="address" name="address" required maxLength={260} className="field-input" autoComplete="street-address" />
+          </Field>
+        </div>
       )}
 
       <Field label={t.product.name} htmlFor="name">
@@ -144,7 +153,6 @@ export function ReserveForm(p: Props) {
           </label>
         ))}
       </fieldset>
-      {p.guest ? <p className="text-xs text-muted">{t.checkout.guestNote}</p> : null}
       <p className="flex items-baseline justify-between border-t border-line pt-3">
         <span className="text-sm text-muted">{t.account.total}</span>
         <span className="font-display text-2xl font-semibold tabular-nums">

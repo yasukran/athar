@@ -14,4 +14,4 @@ export function hoursText(f: FarmHours, t: Dict, lang: Lang) {
 }
 
 /** A link that opens the farm's pin in OpenStreetMap. */
-export const mapLink = (lat: number, lng: number) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=14/${lat}/${lng}`;
+export const mapLink = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
